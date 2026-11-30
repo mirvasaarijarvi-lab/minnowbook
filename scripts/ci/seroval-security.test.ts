@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { bunInstalledVersions } from "./bun-installed-versions.mjs";
 
 describe("seroval injection regressions", () => {
-  it("resolves only seroval 1.7.9 across both lockfiles", () => {
+  it("resolves only seroval 1.8.2 across both lockfiles", () => {
     const npm = JSON.parse(readFileSync("package-lock.json", "utf8"));
     const versions = Object.entries<any>(npm.packages)
       .filter(([key]) => key.endsWith("node_modules/seroval"))
@@ -19,7 +19,16 @@ describe("seroval injection regressions", () => {
       ).map((entry) => entry.version),
     );
     expect(versions.length).toBeGreaterThanOrEqual(2);
-    expect(new Set(versions)).toEqual(new Set(["1.7.9"]));
+    expect(new Set(versions)).toEqual(new Set(["1.8.2"]));
+  });
+
+  it("decodes many Error values without capturing stack traces (AIKIDO-2026-672022)", () => {
+    const original = Error.stackTraceLimit;
+    const encoded = toJSON(Array.from({ length: 200 }, () => new Error("x")));
+    const decoded = fromJSON(encoded) as Error[];
+    expect(decoded).toHaveLength(200);
+    expect(decoded[0]).toBeInstanceOf(Error);
+    expect(Error.stackTraceLimit).toBe(original);
   });
 
   it("rejects more than 32 Unicode property escapes per decode", () => {
