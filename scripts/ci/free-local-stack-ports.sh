@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Dedicated CI runners only. Docker's publish filter matches container ports,
 # not HostPort, so inspect bindings to find 54322:5432 mappings correctly.
+# Do not kill listeners with fuser: that can take down the runner before
+# the step log is uploaded.
 set -euo pipefail
 
 mapfile -t containers < <(docker ps -aq)
@@ -16,11 +18,5 @@ for container in "${containers[@]}"; do
   ' "$bindings"; then
     echo "Removing CI container with a conflicting local-stack host port: $container"
     docker rm -f "$container"
-  fi
-done
-
-for port in 54321 54322 54323 54324 54325 54326 54327 54328; do
-  if command -v fuser >/dev/null 2>&1; then
-    sudo fuser -k -n tcp "$port" 2>/dev/null || true
   fi
 done
