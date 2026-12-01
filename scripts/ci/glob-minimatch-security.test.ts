@@ -12,7 +12,7 @@ describe("filesystem matcher security and compatibility", () => {
       await readFile(path.resolve("package-lock.json"), "utf8"),
     );
     for (const [name, floor] of [
-      ["glob", [14, 0, 3]],
+      ["glob", [14, 0, 7]],
       ["minimatch", [11, 0, 3]],
     ] as const) {
       const versions = Object.entries(lock.packages)
