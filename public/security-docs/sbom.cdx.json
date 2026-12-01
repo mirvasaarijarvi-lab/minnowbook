@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:7703cd91-371f-5cc4-aed6-7dc0562a31ef",
+  "serialNumber": "urn:uuid:2b95c0e8-00fd-5f9f-893a-86253fd0a178",
   "version": 1,
   "metadata": {
     "tools": [
@@ -20,7 +20,7 @@
       "properties": [
         {
           "name": "dependencies:sha256",
-          "value": "9350bd1f9c75f806845e9d5620a5b6fa5e68d10fcb880f3c5da5e2b270322f40"
+          "value": "b19c9bd8e853cf8be9f1eebb32a8cd29304b199ecda864500938d1f1fda367db"
         }
       ]
     }
@@ -619,11 +619,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/lucide-react@1.82.0",
+      "bom-ref": "pkg:npm/lucide-react@1.83.0",
       "type": "library",
       "name": "lucide-react",
-      "version": "1.82.0",
-      "purl": "pkg:npm/lucide-react@1.82.0",
+      "version": "1.83.0",
+      "purl": "pkg:npm/lucide-react@1.83.0",
       "scope": "required"
     },
     {
