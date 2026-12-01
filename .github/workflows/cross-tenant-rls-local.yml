@@ -37,34 +37,50 @@ jobs:
       contents: read
     strategy:
       fail-fast: false
-      # Every matrix leg boots a local Supabase stack with the same Docker
-      # project id and fixed host ports (54321 to 54328). On shared runners,
-      # parallel legs race for those ports and can also remove each other's
-      # `supabase_*` containers during cleanup, causing all starts to fail.
+      # Each leg has its own project_id and host-port block (port_base+20..29).
+      # Sharing lsgznskkxadplwnxplhd and 54321-54324 let a reused runner, or
+      # this leg's own cleanup, leave 54322 bound and made `supabase start`
+      # fail with "address already in use". max-parallel stays 1 because
+      # seven full stacks at once are heavy; unique ids and ports mean a
+      # shared runner still cannot clash.
       max-parallel: 1
       matrix:
         include:
           - label: core
             flavor: local-core
             command: test:rls-report:core
+            project_id: rlsci-core
+            port_base: "56000"
           - label: storage-baseline
             flavor: local-storage-baseline
             command: test:rls-report:storage-baseline
+            project_id: rlsci-storage-baseline
+            port_base: "56100"
           - label: storage-nested-private
             flavor: local-storage-nested-private
             command: test:rls-report:storage-nested-private
+            project_id: rlsci-storage-nested-private
+            port_base: "56200"
           - label: storage-nested-assets
             flavor: local-storage-nested-assets
             command: test:rls-report:storage-nested-assets
+            project_id: rlsci-storage-nested-assets
+            port_base: "56300"
           - label: storage-adversarial
             flavor: local-storage-adversarial
             command: test:rls-report:storage-adversarial
+            project_id: rlsci-storage-adversarial
+            port_base: "56400"
           - label: storage-assets
             flavor: local-storage-assets
             command: test:rls-report:storage-assets
+            project_id: rlsci-storage-assets
+            port_base: "56500"
           - label: storage-multipart
             flavor: local-storage-multipart
             command: test:rls-report:storage-multipart
+            project_id: rlsci-storage-multipart
+            port_base: "56600"
 
     steps:
       - name: Checkout code
@@ -345,91 +361,87 @@ jobs:
           ON CONFLICT (id) DO NOTHING;
           SQL
 
-      # `continue-on-error` is intentionally NOT set here. Docker availability
-      # is verified up-front by `docker-check`, so any failure at this point
-      # is a genuine bug (corrupt migration, port collision, image pull
-      # failure on the GitHub Container Registry, etc.) and should fail the
-      # job loudly rather than be silently swallowed.
-      # Free Supabase ports (54321-54328) before booting the local stack.
-      # GitHub-hosted runners ship with a system Postgres cluster bound to
-      # 5432, but stale `supabase_*` docker containers from prior matrix
-      # legs or a previously cancelled run can keep 54322 (the CLI's
-      # default Postgres host port) occupied, producing:
-      #   "failed to bind host port for 0.0.0.0:54322:172.18.0.2:5432/tcp:
-      #    address already in use"
-      # We stop any system Postgres clusters, force-remove `supabase_*`
-      # containers, and prune leftover volumes/networks. Best-effort — if
-      # nothing is bound the commands are no-ops.
-      - name: Free Supabase ports before stack start
+      # `continue-on-error` is intentionally NOT set on stack start. Docker
+      # availability is verified up-front by `docker-check`, so any failure
+      # at this point is a genuine bug (corrupt migration, port collision,
+      # image pull failure, etc.) and should fail the job loudly.
+      #
+      # Write the startup log BEFORE any docker cleanup. storage-baseline
+      # previously died inside the pre-start `fuser -k` with the step still
+      # in progress, so GitHub stored no log and the later artifact steps
+      # never ran. This step only records identity and patches config.
+      - name: Record local stack leg and patch config
+        id: stack-identity
         if: steps.docker-check.outputs.available == 'true' && steps.supabase-cli.outcome == 'success'
+        env:
+          SUPABASE_PROJECT_ID: ${{ matrix.project_id }}
+          SUPABASE_PORT_BASE: ${{ matrix.port_base }}
+          STARTUP_LOG: supabase-logs/startup-${{ matrix.label }}.log
         run: |
-          set +e
-          sudo systemctl stop postgresql 2>/dev/null || true
-          if command -v pg_lsclusters >/dev/null 2>&1; then
-            while read -r ver name _; do
-              [ -n "$ver" ] && sudo pg_ctlcluster "$ver" "$name" stop --mode=immediate 2>/dev/null || true
-            done < <(pg_lsclusters -h 2>/dev/null)
-          fi
-          # Force-remove any leftover Supabase containers from earlier runs
-          docker ps -aq --filter "name=supabase_" | xargs -r docker rm -f 2>/dev/null || true
-          # Match host bindings, not Docker's container-port publish filter.
-          bash scripts/ci/free-local-stack-ports.sh || exit 1
-          docker volume ls -q --filter "name=supabase_" | xargs -r docker volume rm -f 2>/dev/null || true
-          docker network ls -q --filter "name=supabase_" | xargs -r docker network rm 2>/dev/null || true
-          # Diagnostic: report what (if anything) still holds the ports
-          for port in 54321 54322 54323 54324; do
-            if ss -ltnp 2>/dev/null | grep -q ":$port "; then
-              echo "::warning::port $port still bound after cleanup:"
-              ss -ltnp 2>/dev/null | grep ":$port " || true
-            fi
-          done
-          exit 0
+          set -euo pipefail
+          mkdir -p supabase-logs
+          {
+            echo "label=${{ matrix.label }}"
+            echo "project_id=${SUPABASE_PROJECT_ID}"
+            echo "port_base=${SUPABASE_PORT_BASE}"
+            echo "runner=${RUNNER_NAME:-unknown}"
+            echo "sha=${GITHUB_SHA}"
+            echo "started=$(date -u +%FT%TZ)"
+            echo "===== docker ps -a (before cleanup) ====="
+          } > "${STARTUP_LOG}"
+          docker ps -a >> "${STARTUP_LOG}" 2>&1 || true
+          sync "${STARTUP_LOG}" || true
+          bash scripts/ci/prepare-local-supabase-stack.sh patch
+          echo "STARTUP_LOG=${STARTUP_LOG}" >> "${GITHUB_ENV}"
 
       - name: Start local Supabase stack
         id: supabase-start
-        if: steps.docker-check.outputs.available == 'true' && steps.supabase-cli.outcome == 'success'
+        if: steps.docker-check.outputs.available == 'true' && steps.supabase-cli.outcome == 'success' && steps.stack-identity.outcome == 'success'
         # `supabase start` boots Postgres, GoTrue, PostgREST, Storage, etc. in
         # Docker. Migrations from supabase/migrations/ are applied automatically.
-        # Retry once with a fresh cleanup if the first attempt loses a port
-        # race (transient `address already in use` on 54322 has been observed
-        # on GitHub-hosted runners even after the preflight cleanup).
+        # Each attempt stops the project, removes its containers by label and
+        # name, waits until 54321-54324 and this leg's ports are free, then
+        # starts. A failure prints `docker ps -a` and the port holders before
+        # the backoff and the next full cleanup.
+        env:
+          SUPABASE_PROJECT_ID: ${{ matrix.project_id }}
+          SUPABASE_PORT_BASE: ${{ matrix.port_base }}
+          STARTUP_LOG: supabase-logs/startup-${{ matrix.label }}.log
         run: |
           # GitHub's default bash runs with -e; turn it off so a failed
           # attempt reaches the retry loop instead of ending the step.
           set +e -uo pipefail
-          free_ports() {
-            # Stop host-installed Postgres (often bound to :5432 but sometimes
-            # bleeds into the Supabase range on prewarmed runner images).
-            sudo systemctl stop postgresql 2>/dev/null || true
-            if command -v pg_lsclusters >/dev/null 2>&1; then
-              while read -r ver name _; do
-                [ -n "$ver" ] && sudo pg_ctlcluster "$ver" "$name" stop --mode=immediate 2>/dev/null || true
-              done < <(pg_lsclusters -h 2>/dev/null)
-            fi
-            # Inspect HostPort so mappings such as 54322:5432 are found.
-            bash scripts/ci/free-local-stack-ports.sh || return 1
-            docker ps -aq --filter "name=supabase_" | xargs -r docker rm -f 2>/dev/null || true
-            docker volume ls -q --filter "name=supabase_" | xargs -r docker volume rm -f 2>/dev/null || true
-            docker network ls -q --filter "name=supabase_" | xargs -r docker network rm 2>/dev/null || true
-          }
-
+          mkdir -p supabase-logs
           MAX_ATTEMPTS=3
           attempt=1
-          free_ports || exit 1
-          while [ $attempt -le $MAX_ATTEMPTS ]; do
+          while [ "${attempt}" -le "${MAX_ATTEMPTS}" ]; do
+            echo "::group::cleanup before start attempt ${attempt}/${MAX_ATTEMPTS}"
+            bash scripts/ci/prepare-local-supabase-stack.sh cleanup
+            cleanup_rc=$?
+            echo "::endgroup::"
+            if [ "${cleanup_rc}" -ne 0 ]; then
+              echo "::warning::port cleanup failed on attempt ${attempt}; dumping docker ps and port holders"
+              bash scripts/ci/prepare-local-supabase-stack.sh diagnose || true
+              if [ "${attempt}" -ge "${MAX_ATTEMPTS}" ]; then
+                echo "::error::supabase ports stayed busy after ${MAX_ATTEMPTS} attempts"
+                exit 1
+              fi
+              sleep $((attempt * 5))
+              attempt=$((attempt + 1))
+              continue
+            fi
             echo "::group::supabase start attempt ${attempt}/${MAX_ATTEMPTS}"
             supabase start --exclude=imgproxy,mailpit,studio,realtime,edge-runtime
             rc=$?
-            if [ "$rc" -eq 0 ]; then
-              echo "::endgroup::"
+            echo "::endgroup::"
+            if [ "${rc}" -eq 0 ]; then
               exit 0
             fi
-            echo "::endgroup::"
-            echo "::warning::supabase start failed (exit=${rc}) on attempt ${attempt}; cleaning up and retrying"
-            supabase stop --no-backup 2>/dev/null || true
-            free_ports || exit 1
-            # Diagnostic: what still holds :54322?
-            ss -ltnp 2>/dev/null | grep ':5432[0-9] ' || true
+            echo "::warning::supabase start failed (exit=${rc}) on attempt ${attempt}; dumping docker ps and port holders"
+            bash scripts/ci/prepare-local-supabase-stack.sh diagnose || true
+            if [ "${attempt}" -ge "${MAX_ATTEMPTS}" ]; then
+              break
+            fi
             sleep $((attempt * 5))
             attempt=$((attempt + 1))
           done
@@ -450,7 +462,7 @@ jobs:
           source /tmp/supabase.env
           set +a
           {
-            echo "SUPABASE_URL=${API_URL:-${SUPABASE_API_URL:-http://127.0.0.1:54321}}"
+            echo "SUPABASE_URL=${API_URL:-${SUPABASE_API_URL:-http://127.0.0.1:${API_PORT:?}}}"
             echo "SUPABASE_ANON_KEY=${ANON_KEY:-$SUPABASE_ANON_KEY}"
             echo "SUPABASE_SERVICE_ROLE_KEY=${SERVICE_ROLE_KEY:-$SUPABASE_SERVICE_ROLE_KEY}"
           } >> "$GITHUB_ENV"
@@ -476,9 +488,9 @@ jobs:
           MAX_ATTEMPTS=60
           SLEEP_SECS=2
 
-          # Postgres TCP port — the CLI exposes it on 54322 by default.
+          # Postgres host port assigned to this matrix leg (not the shared 54322).
           DB_HOST="127.0.0.1"
-          DB_PORT="54322"
+          DB_PORT="${DB_PORT:?}"
 
           # PostgREST and GoTrue both sit behind Kong on $SUPABASE_URL.
           REST_URL="${SUPABASE_URL%/}/rest/v1/"
@@ -559,7 +571,7 @@ jobs:
           MAX_ATTEMPTS=60
           SLEEP_SECS=2
 
-          PSQL=(psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -At)
+          PSQL=(psql -h 127.0.0.1 -p "${DB_PORT}" -U postgres -d postgres -At)
 
           # Count migration files shipped in the repo. The CLI applies one
           # row per file in supabase_migrations.schema_migrations, so this
@@ -706,13 +718,13 @@ jobs:
           for tag in $tags; do
             file="drizzle/migrations/${tag}.sql"
             echo "::group::${tag}"
-            psql -h 127.0.0.1 -p 54322 -U postgres -d postgres \
+            psql -h 127.0.0.1 -p "${DB_PORT}" -U postgres -d postgres \
               -v ON_ERROR_STOP=1 --single-transaction -q -f "$file"
             echo "::endgroup::"
             count=$((count + 1))
           done
           echo "Applied ${count} drizzle migration(s)."
-          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c "NOTIFY pgrst, 'reload schema';"
+          psql -h 127.0.0.1 -p "${DB_PORT}" -U postgres -d postgres -c "NOTIFY pgrst, 'reload schema';"
 
       - name: Reload and verify PostgREST RPC grants
         if: steps.supabase-ready.outcome == 'success' && steps.migrations-ready.outcome == 'success'
@@ -722,7 +734,7 @@ jobs:
           SUPABASE_ANON_KEY: ${{ env.SUPABASE_ANON_KEY }}
         run: |
           set -uo pipefail
-          PSQL=(psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -At)
+          PSQL=(psql -h 127.0.0.1 -p "${DB_PORT}" -U postgres -d postgres -At)
           "${PSQL[@]}" -c "NOTIFY pgrst, 'reload schema';" >/dev/null 2>&1 || true
 
           last_body=""
@@ -771,7 +783,7 @@ jobs:
           PGPASSWORD: postgres
         run: |
           set -euo pipefail
-          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          psql -h 127.0.0.1 -p "${DB_PORT}" -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
           UPDATE auth.users SET
             confirmation_token = COALESCE(confirmation_token, ''),
             recovery_token = COALESCE(recovery_token, ''),
@@ -816,7 +828,7 @@ jobs:
           PGPASSWORD: postgres
         run: |
           set -uo pipefail
-          PSQL=(psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -At)
+          PSQL=(psql -h 127.0.0.1 -p "${DB_PORT}" -U postgres -d postgres -At)
 
           missing=()
           for label in A B; do
@@ -900,9 +912,9 @@ jobs:
           echo "| Label | Email | Tenant ID | Tenant slug | Tenant name | User ID |" >> "$GITHUB_STEP_SUMMARY"
           echo "|---|---|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
 
-          # Local Supabase CLI exposes Postgres on 127.0.0.1:54322 with the
+          # This leg's Postgres is on 127.0.0.1:${DB_PORT} with the
           # default `postgres`/`postgres` superuser credentials.
-          PSQL=(psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -At -F '|')
+          PSQL=(psql -h 127.0.0.1 -p "${DB_PORT}" -U postgres -d postgres -At -F '|')
 
           for label in A B; do
             email_var="RLS_TEST_TENANT_${label}_EMAIL"
@@ -964,7 +976,7 @@ jobs:
           # fail the entire workflow, so each statement is tolerant of
           # permission errors and we always exit 0.
           set -uo pipefail
-          PSQL=(psql -h 127.0.0.1 -p 54322 -U postgres -d postgres)
+          PSQL=(psql -h 127.0.0.1 -p "${DB_PORT}" -U postgres -d postgres)
           "${PSQL[@]}" -c "ALTER SYSTEM SET log_statement = 'all';" || echo "(skipping log_statement: insufficient privileges)"
           "${PSQL[@]}" -c "ALTER SYSTEM SET log_min_messages = 'warning';" || echo "(skipping log_min_messages)"
           "${PSQL[@]}" -c "ALTER SYSTEM SET log_min_error_statement = 'error';" || echo "(skipping log_min_error_statement)"
@@ -1176,7 +1188,7 @@ jobs:
           # A mismatch here almost always explains a storage-bucket failure
           # (a user linked to both tenants makes the resolver return NULL,
           # which fails closed and surfaces as cross-tenant denial).
-          PSQL=(psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -At -F '|')
+          PSQL=(psql -h 127.0.0.1 -p "${DB_PORT}" -U postgres -d postgres -At -F '|')
           echo "#### Membership probes" >> "$GITHUB_STEP_SUMMARY"
           echo "| Label | User ID | Membership count | tenant_users.tenant_id(s) | Expected tenant | get_user_tenant_id() | Verdict |" >> "$GITHUB_STEP_SUMMARY"
           echo "|---|---|---|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
@@ -1391,6 +1403,9 @@ jobs:
         run: |
           set +e
           mkdir -p supabase-logs
+          # Always keep a process list in the artifact, including when the
+          # start step died before its own diagnose could finish.
+          docker ps -a > supabase-logs/docker-ps-a.txt 2>&1 || true
           mapfile -t containers < <(docker ps -a --format '{{.Names}}' | grep -E '^supabase_' || true)
           if [ "${#containers[@]}" -eq 0 ]; then
             echo "No supabase_* containers found." > supabase-logs/_no-containers.txt
@@ -1410,7 +1425,7 @@ jobs:
         if: always() && (job.status == 'failure' || steps.supabase-start.outcome != 'success')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: supabase-container-logs
+          name: supabase-container-logs-${{ matrix.label }}
           path: supabase-logs/
           retention-days: 14
           if-no-files-found: warn
@@ -1510,7 +1525,7 @@ jobs:
         with:
           # Run-id-scoped name so multiple failed runs don't collide when
           # downloaded side-by-side for comparison.
-          name: supabase-config-snapshot-run-${{ github.run_id }}
+          name: supabase-config-snapshot-${{ matrix.label }}-${{ github.run_id }}
           path: supabase-config/
           retention-days: 14
           if-no-files-found: warn
@@ -1548,8 +1563,9 @@ jobs:
             echo "2. Configure the remote-fallback secrets (\`VITE_SUPABASE_URL\`, \`VITE_SUPABASE_PUBLISHABLE_KEY\`, \`RLS_TEST_TENANT_{A,B}_{EMAIL,PASSWORD,ID}\`)." >> "$GITHUB_STEP_SUMMARY"
             echo "3. Re-run the workflow." >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "📦 Container logs (if any) are uploaded as the \`supabase-container-logs\` artifact." >> "$GITHUB_STEP_SUMMARY"
-            echo "🧾 Effective Supabase config + redacted env are uploaded as the \`supabase-config-snapshot-run-${GITHUB_RUN_ID}\` artifact." >> "$GITHUB_STEP_SUMMARY"
+            echo "📦 Container logs (if any) are uploaded as the \`supabase-container-logs-${{ matrix.label }}\` artifact." >> "$GITHUB_STEP_SUMMARY"
+            echo "🧾 Effective Supabase config + redacted env are uploaded as the \`supabase-config-snapshot-${{ matrix.label }}-${GITHUB_RUN_ID}\` artifact." >> "$GITHUB_STEP_SUMMARY"
+            echo "🪵 Startup log is \`supabase-logs/startup-${{ matrix.label }}.log\` inside the container-log artifact." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           if [ -f reports/rls-report.json ]; then
