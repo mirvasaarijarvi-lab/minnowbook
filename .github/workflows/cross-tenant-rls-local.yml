@@ -431,11 +431,23 @@ jobs:
               continue
             fi
             echo "::group::supabase start attempt ${attempt}/${MAX_ATTEMPTS}"
-            supabase start --exclude=imgproxy,mailpit,studio,realtime,edge-runtime
+            start_log=$(mktemp)
+            supabase start --exclude=imgproxy,mailpit,studio,realtime,edge-runtime >"${start_log}" 2>&1
             rc=$?
+            cat "${start_log}"
+            cat "${start_log}" >> "${STARTUP_LOG}"
             echo "::endgroup::"
             if [ "${rc}" -eq 0 ]; then
+              rm -f "${start_log}"
               exit 0
+            fi
+            # Config errors repeat on every retry. Stop after the first one.
+            bash scripts/ci/prepare-local-supabase-stack.sh classify-start-failure "${start_log}"
+            class_rc=$?
+            rm -f "${start_log}"
+            if [ "${class_rc}" -eq 10 ]; then
+              echo "::error::supabase start failed on a config error; not retrying"
+              exit 1
             fi
             echo "::warning::supabase start failed (exit=${rc}) on attempt ${attempt}; dumping docker ps and port holders"
             bash scripts/ci/prepare-local-supabase-stack.sh diagnose || true

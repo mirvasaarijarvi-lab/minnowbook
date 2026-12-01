@@ -10,29 +10,19 @@
 #   cleanup   supabase stop, remove this project's containers/networks/volumes,
 #             then wait until 54321-54324 and this leg's ports are free.
 #   diagnose  Print `docker ps -a` and the current port holders.
+#   classify-start-failure <file>
+#             Exit 10 when supabase start output is a config error so the
+#             workflow does not retry it as a port clash.
 #
-# Required env: SUPABASE_PROJECT_ID, SUPABASE_PORT_BASE.
+# Required env for patch/cleanup/diagnose: SUPABASE_PROJECT_ID, SUPABASE_PORT_BASE.
 # Optional: STARTUP_LOG (appended as well as stdout), GITHUB_ENV (patch only).
+#
+# Mailpit is excluded from `supabase start`, so this script does not write
+# [inbucket] or [local_smtp]. CLI 3.5.0 rejects [inbucket] and will not bind
+# an SMTP port while mailpit is excluded.
 set -euo pipefail
 
 mode="${1:-}"
-project_id="${SUPABASE_PROJECT_ID:?SUPABASE_PROJECT_ID is required}"
-port_base="${SUPABASE_PORT_BASE:?SUPABASE_PORT_BASE is required}"
-
-api_port=$((port_base + 21))
-db_port=$((port_base + 22))
-studio_port=$((port_base + 23))
-inbucket_port=$((port_base + 24))
-smtp_port=$((port_base + 25))
-pop3_port=$((port_base + 26))
-analytics_port=$((port_base + 27))
-pooler_port=$((port_base + 29))
-shadow_port=$((port_base + 20))
-
-# Canonical Supabase ports plus this leg's own block. 54321-54324 are the
-# shared defaults that collided; the leg ports are what `supabase start` binds
-# after patch.
-read -r -a watch_ports <<< "54321 54322 54323 54324 ${api_port} ${db_port} ${studio_port} ${inbucket_port} ${smtp_port} ${pop3_port} ${analytics_port} ${pooler_port} ${shadow_port}"
 
 log() {
   printf '%s\n' "$*"
@@ -46,6 +36,56 @@ sync_log() {
     sync "${STARTUP_LOG}" 2>/dev/null || true
   fi
 }
+
+# A config parse failure must not be retried. Port clashes still say
+# "address already in use" and do not mention config.toml.
+classify_start_failure() {
+  local file="${1:-}"
+  local text=""
+  if [ -n "${file}" ]; then
+    if [ ! -f "${file}" ]; then
+      log "classify-start-failure: missing log ${file}"
+      exit 2
+    fi
+    text=$(cat "${file}")
+  else
+    text=$(cat)
+  fi
+  # Do not pipe to grep -q: with pipefail a SIGPIPE can hide a real match.
+  local matches
+  matches=$(printf '%s\n' "${text}" | grep -E 'config\.toml|no longer supported|invalid config|failed to parse|unknown field|unknown key' || true)
+  if [ -n "${matches}" ]; then
+    log "supabase start exited on a config error, not a port clash; not retrying"
+    local line
+    while IFS= read -r line; do
+      [ -n "${line}" ] || continue
+      log "config error: ${line}"
+    done <<< "${matches}"
+    sync_log
+    exit 10
+  fi
+  exit 0
+}
+
+if [ "${mode}" = "classify-start-failure" ]; then
+  classify_start_failure "${2:-}"
+fi
+
+project_id="${SUPABASE_PROJECT_ID:?SUPABASE_PROJECT_ID is required}"
+port_base="${SUPABASE_PORT_BASE:?SUPABASE_PORT_BASE is required}"
+
+api_port=$((port_base + 21))
+db_port=$((port_base + 22))
+studio_port=$((port_base + 23))
+analytics_port=$((port_base + 27))
+pooler_port=$((port_base + 29))
+shadow_port=$((port_base + 20))
+
+# Canonical Supabase ports plus this leg's own block. 54321-54324 are the
+# shared defaults that collided; the leg ports are what `supabase start` binds
+# after patch. Mailpit is excluded, so 54324 is only watched as a leftover
+# default, not published by this leg.
+read -r -a watch_ports <<< "54321 54322 54323 54324 ${api_port} ${db_port} ${studio_port} ${analytics_port} ${pooler_port} ${shadow_port}"
 
 # Run a command and copy stdout/stderr into the step log and STARTUP_LOG.
 run_log() {
@@ -95,15 +135,10 @@ port = ${pooler_port}
 [studio]
 port = ${studio_port}
 
-[inbucket]
-port = ${inbucket_port}
-smtp_port = ${smtp_port}
-pop3_port = ${pop3_port}
-
 [analytics]
 port = ${analytics_port}
 EOF
-  log "patched project_id=${project_id} api=${api_port} db=${db_port} studio=${studio_port} inbucket=${inbucket_port} shadow=${shadow_port} pooler=${pooler_port} analytics=${analytics_port}"
+  log "patched project_id=${project_id} api=${api_port} db=${db_port} studio=${studio_port} shadow=${shadow_port} pooler=${pooler_port} analytics=${analytics_port}"
   if [ -n "${GITHUB_ENV:-}" ]; then
     {
       echo "DB_PORT=${db_port}"
@@ -343,7 +378,7 @@ case "${mode}" in
   cleanup) cleanup ;;
   diagnose) diagnose ;;
   *)
-    echo "usage: $0 patch|cleanup|diagnose" >&2
+    echo "usage: $0 patch|cleanup|diagnose|classify-start-failure" >&2
     exit 2
     ;;
 esac
