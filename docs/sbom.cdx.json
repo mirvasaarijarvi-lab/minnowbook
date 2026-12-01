@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:09630e15-e26b-552f-af81-2ca367313078",
+  "serialNumber": "urn:uuid:7703cd91-371f-5cc4-aed6-7dc0562a31ef",
   "version": 1,
   "metadata": {
     "tools": [
@@ -20,7 +20,7 @@
       "properties": [
         {
           "name": "dependencies:sha256",
-          "value": "6d8d9ada2842a84d263d9416ad76ab142ec5d9d939fb490c18ff80ed3ac52cbd"
+          "value": "9350bd1f9c75f806845e9d5620a5b6fa5e68d10fcb880f3c5da5e2b270322f40"
         }
       ]
     }
@@ -51,11 +51,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@lovable.dev%2Femail-js@0.8.0",
+      "bom-ref": "pkg:npm/@lovable.dev%2Femail-js@0.9.0",
       "type": "library",
       "name": "@lovable.dev/email-js",
-      "version": "0.8.0",
-      "purl": "pkg:npm/@lovable.dev%2Femail-js@0.8.0",
+      "version": "0.9.0",
+      "purl": "pkg:npm/@lovable.dev%2Femail-js@0.9.0",
       "scope": "required"
     },
     {
@@ -331,11 +331,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@supabase%2Fsupabase-js@2.119.0",
+      "bom-ref": "pkg:npm/@supabase%2Fsupabase-js@2.119.2",
       "type": "library",
       "name": "@supabase/supabase-js",
-      "version": "2.119.0",
-      "purl": "pkg:npm/@supabase%2Fsupabase-js@2.119.0",
+      "version": "2.119.2",
+      "purl": "pkg:npm/@supabase%2Fsupabase-js@2.119.2",
       "scope": "required"
     },
     {
@@ -371,11 +371,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@tanstack%2Freact-start@1.169.5",
+      "bom-ref": "pkg:npm/@tanstack%2Freact-start@1.169.7",
       "type": "library",
       "name": "@tanstack/react-start",
-      "version": "1.169.5",
-      "purl": "pkg:npm/@tanstack%2Freact-start@1.169.5",
+      "version": "1.169.7",
+      "purl": "pkg:npm/@tanstack%2Freact-start@1.169.7",
       "scope": "required"
     },
     {
@@ -427,19 +427,19 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@types%2Fnode@26.6.6",
+      "bom-ref": "pkg:npm/@types%2Fnode@26.6.11",
       "type": "library",
       "name": "@types/node",
-      "version": "26.6.6",
-      "purl": "pkg:npm/@types%2Fnode@26.6.6",
+      "version": "26.6.11",
+      "purl": "pkg:npm/@types%2Fnode@26.6.11",
       "scope": "optional"
     },
     {
-      "bom-ref": "pkg:npm/@types%2Freact@19.2.0",
+      "bom-ref": "pkg:npm/@types%2Freact@19.3.3",
       "type": "library",
       "name": "@types/react",
-      "version": "19.2.0",
-      "purl": "pkg:npm/@types%2Freact@19.2.0",
+      "version": "19.3.3",
+      "purl": "pkg:npm/@types%2Freact@19.3.3",
       "scope": "optional"
     },
     {
@@ -491,11 +491,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/dompurify@3.4.18",
+      "bom-ref": "pkg:npm/dompurify@3.5.0",
       "type": "library",
       "name": "dompurify",
-      "version": "3.4.18",
-      "purl": "pkg:npm/dompurify@3.4.18",
+      "version": "3.5.0",
+      "purl": "pkg:npm/dompurify@3.5.0",
       "scope": "required"
     },
     {
@@ -531,11 +531,11 @@
       "scope": "optional"
     },
     {
-      "bom-ref": "pkg:npm/eslint-config-prettier@10.1.1",
+      "bom-ref": "pkg:npm/eslint-config-prettier@10.1.9",
       "type": "library",
       "name": "eslint-config-prettier",
-      "version": "10.1.1",
-      "purl": "pkg:npm/eslint-config-prettier@10.1.1",
+      "version": "10.1.9",
+      "purl": "pkg:npm/eslint-config-prettier@10.1.9",
       "scope": "optional"
     },
     {
@@ -619,11 +619,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/lucide-react@1.74.0",
+      "bom-ref": "pkg:npm/lucide-react@1.82.0",
       "type": "library",
       "name": "lucide-react",
-      "version": "1.74.0",
-      "purl": "pkg:npm/lucide-react@1.74.0",
+      "version": "1.82.0",
+      "purl": "pkg:npm/lucide-react@1.82.0",
       "scope": "required"
     },
     {
@@ -707,19 +707,19 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/react-resizable-panels@4.24.0",
+      "bom-ref": "pkg:npm/react-resizable-panels@4.25.1",
       "type": "library",
       "name": "react-resizable-panels",
-      "version": "4.24.0",
-      "purl": "pkg:npm/react-resizable-panels@4.24.0",
+      "version": "4.25.1",
+      "purl": "pkg:npm/react-resizable-panels@4.25.1",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/recharts@3.10.1",
+      "bom-ref": "pkg:npm/recharts@3.11.2",
       "type": "library",
       "name": "recharts",
-      "version": "3.10.1",
-      "purl": "pkg:npm/recharts@3.10.1",
+      "version": "3.11.2",
+      "purl": "pkg:npm/recharts@3.11.2",
       "scope": "required"
     },
     {
@@ -731,11 +731,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/tailwind-merge@3.5.0",
+      "bom-ref": "pkg:npm/tailwind-merge@3.7.1",
       "type": "library",
       "name": "tailwind-merge",
-      "version": "3.5.0",
-      "purl": "pkg:npm/tailwind-merge@3.5.0",
+      "version": "3.7.1",
+      "purl": "pkg:npm/tailwind-merge@3.7.1",
       "scope": "required"
     },
     {
@@ -763,11 +763,11 @@
       "scope": "optional"
     },
     {
-      "bom-ref": "pkg:npm/typescript-eslint@8.73.0",
+      "bom-ref": "pkg:npm/typescript-eslint@8.74.0",
       "type": "library",
       "name": "typescript-eslint",
-      "version": "8.73.0",
-      "purl": "pkg:npm/typescript-eslint@8.73.0",
+      "version": "8.74.0",
+      "purl": "pkg:npm/typescript-eslint@8.74.0",
       "scope": "optional"
     },
     {
@@ -779,11 +779,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/vite@8.3.8",
+      "bom-ref": "pkg:npm/vite@8.4.0",
       "type": "library",
       "name": "vite",
-      "version": "8.3.8",
-      "purl": "pkg:npm/vite@8.3.8",
+      "version": "8.4.0",
+      "purl": "pkg:npm/vite@8.4.0",
       "scope": "optional"
     },
     {

@@ -18,6 +18,7 @@
 // GUEST_PORTAL_TEST_ACCESS_TOKEN (falls back to ADMIN_USERS_TEST_ACCESS_TOKEN).
 // Self-skips when any is missing.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { mintTestLinks, setTestLinkExpiry } from "./test-link-mint.ts";
 import { deleteAndVerifyLinks, maybeForcedFailure, type CleanupClient } from "./test-link-cleanup.ts";
 import { newTestToken, recoverStaleTestLinks, type RecoveryClient } from "./test-link-recovery.ts";
 import {
@@ -114,17 +115,15 @@ Deno.test({
       B: { token: newToken(), reservation: one },
       C: { token: newToken(), reservation: two },
     };
-    const { data: stored, error: insErr } = await staff
-      .from("booking_tokens")
-      .insert(
-        Object.values(links).map((l) => ({
-          token: l.token,
-          reservation_id: l.reservation.id,
-          tenant_id: l.reservation.tenant_id,
-          expires_at: expires,
-        })),
-      )
-      .select("id, token");
+    // Members cannot insert a chosen token. Mint the three links with the service role.
+    const { data: stored, error: insErr } = await mintTestLinks(
+      Object.values(links).map((l) => ({
+        token: l.token,
+        reservation_id: l.reservation.id,
+        tenant_id: l.reservation.tenant_id,
+        expires_at: expires,
+      })),
+    );
     assert(
       !insErr && stored?.length === 3,
       `could not store test links: ${insErr?.message}`,
@@ -145,10 +144,11 @@ Deno.test({
       );
 
       await t.step("link A expires", async () => {
-        const { error } = await staff
-          .from("booking_tokens")
-          .update({ expires_at: new Date(Date.now() - 60_000).toISOString() })
-          .eq("id", idA);
+        // Members may only set is_revoked, so expiry is moved with the service role.
+        const { error } = await setTestLinkExpiry(
+          idA,
+          new Date(Date.now() - 60_000).toISOString(),
+        );
         assert(!error, `could not expire link A: ${error?.message}`);
       });
 

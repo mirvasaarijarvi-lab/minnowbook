@@ -135,6 +135,7 @@ jobs:
           status=0
           GUEST_PORTAL_TEST_BACKEND=local \
           SUPABASE_URL="$API_URL" SUPABASE_PUBLISHABLE_KEY="$ANON_KEY" \
+          SUPABASE_SERVICE_ROLE_KEY="${SERVICE_ROLE_KEY:-$SUPABASE_SERVICE_ROLE_KEY}" \
           GUEST_PORTAL_TEST_ACCESS_TOKEN="$TOKEN" \
           deno test --allow-net --allow-env --allow-read \
             supabase/functions/guest-booking-portal/revoked-token.integration.test.ts \

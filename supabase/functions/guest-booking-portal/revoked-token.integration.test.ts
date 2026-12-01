@@ -12,6 +12,7 @@
 // GUEST_PORTAL_TEST_ACCESS_TOKEN (falls back to ADMIN_USERS_TEST_ACCESS_TOKEN).
 // Self-skips when any is missing or the business has no bookings.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { mintTestLinks } from "./test-link-mint.ts";
 import {
   assert,
   assertEquals,
@@ -98,13 +99,15 @@ Deno.test({
     const token = Array.from(crypto.getRandomValues(new Uint8Array(32)))
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
-    const { error: insErr } = await staff.from("booking_tokens").insert({
+    // Members cannot insert a chosen token. Mint it with the service role,
+    // already revoked, the same way a server function would store a link.
+    const { error: insErr } = await mintTestLinks([{
       token,
       reservation_id: reservation.id,
       tenant_id: reservation.tenant_id,
       is_revoked: true,
       expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString(),
-    });
+    }]);
     assert(
       !insErr,
       `could not store the revoked test link: ${insErr?.message}`,
