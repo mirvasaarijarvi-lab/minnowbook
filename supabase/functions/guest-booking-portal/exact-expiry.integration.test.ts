@@ -21,6 +21,7 @@
 // Needs SUPABASE_URL + a publishable key and GUEST_PORTAL_TEST_ACCESS_TOKEN
 // (falls back to ADMIN_USERS_TEST_ACCESS_TOKEN). Self-skips otherwise.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { mintTestLinks } from "./test-link-mint.ts";
 import { deleteAndVerifyLinks, maybeForcedFailure, type CleanupClient } from "./test-link-cleanup.ts";
 import { newTestToken, recoverStaleTestLinks, type RecoveryClient } from "./test-link-recovery.ts";
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
@@ -97,13 +98,11 @@ Deno.test({
     const tB = new Date(T + 3_600_000).toISOString();
     const A = newToken();
     const B = newToken();
-    const { data: stored, error: insErr } = await staff
-      .from("booking_tokens")
-      .insert([
-        { token: A, reservation_id: booking.id, tenant_id: booking.tenant_id, expires_at: tA },
-        { token: B, reservation_id: booking.id, tenant_id: booking.tenant_id, expires_at: tB },
-      ])
-      .select("id, token");
+    // Members cannot insert a chosen token. Mint both links with the service role.
+    const { data: stored, error: insErr } = await mintTestLinks([
+      { token: A, reservation_id: booking.id, tenant_id: booking.tenant_id, expires_at: tA },
+      { token: B, reservation_id: booking.id, tenant_id: booking.tenant_id, expires_at: tB },
+    ]);
     assert(!insErr && stored?.length === 2, `could not store test links: ${insErr?.message}`);
 
     try {
