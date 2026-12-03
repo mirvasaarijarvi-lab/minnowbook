@@ -393,6 +393,13 @@
       "when": 1795688743036,
       "tag": "0055_restrict_claim_discount_code",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796287631202,
+      "tag": "0056_selected_security_fixes",
+      "breakpoints": true
     }
   ]
 }

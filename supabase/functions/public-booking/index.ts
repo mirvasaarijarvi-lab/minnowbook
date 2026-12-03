@@ -345,7 +345,7 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
       if (shapeError) {
         console.warn(
           `[public-booking][warmup] rejected request_id=${requestId} ` +
-            `reason="${shapeError}" ip=${clientIp}`,
+            `reason="${shapeError}"`,
         );
         return new Response(
           JSON.stringify({
@@ -374,7 +374,7 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
         "unknown";
       console.log(
         `[public-booking][warmup] received request_id=${requestId} ` +
-          `source="${source}" ip=${clientIp}`,
+          `source="${source}"`,
       );
       const durationMs = Date.now() - warmupStartedAt;
       console.log(
@@ -1425,7 +1425,7 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
         const { data: siblings, error: sibErr } = await adminClient
           .from("reservations")
           .select(
-            "id, linked_group_id, reservation_type, date, start_time, check_out_date, room_type, guests_count, price_eur, status",
+            "id, linked_group_id, reservation_type, date, start_time, check_out_date, room_type, guests_count, status",
           )
           .eq("tenant_id", tenant_id)
           .eq("linked_group_id", linked_group_id)
@@ -1434,7 +1434,11 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
           .eq("guest_email", guest_email)
           // "every OTHER sibling": never echo the row we just inserted.
           .neq("id", insertedRes.id)
-          .neq("status", "cancelled");
+          .neq("status", "cancelled")
+          // Only legs submitted in this same booking session (last 30 min),
+          // so a caller who knows another guest's email and group id cannot
+          // read that guest's earlier bookings.
+          .gte("created_at", new Date(Date.now() - 30 * 60 * 1000).toISOString());
         if (sibErr) {
           console.warn(
             `[CROSS_BOOKING_SIBLINGS_FAILED] ${sibErr.message} (group=${linked_group_id})`,
