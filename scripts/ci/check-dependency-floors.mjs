@@ -111,6 +111,10 @@ const FLOORS = {
       "AIKIDO-2026-844803 (unbounded automatic pong queue), tiny fragments DoS",
   },
   esbuild: { min: "0.28.1", reason: "esbuild Deno binary integrity advisory" },
+  "cross-spawn": {
+    min: "7.1.2",
+    reason: "GHSA-ghv9-86vm-4v8m (Windows batch command injection)",
+  },
   "form-data": {
     min: "4.0.6",
     reason: "form-data header injection (CR/LF/quote)",
