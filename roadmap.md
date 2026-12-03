@@ -1,5 +1,7 @@
 # Dependency sync
 
+- [x] Fix the three minimatch advisories shown on December 3: both lockfiles resolve 11.0.10 with a minimum security floor of 11.0.8, inventories refreshed, and all 13 matcher/export/Query-pin regressions pass. The unchanged moderate production audit gate reports zero blockers and no minimatch advisory remains in the full audit. Local picomatch risk remains open; full GitHub checks not run. Nothing published or merged.
+
 - [x] Assemble draft PR #171 from main a99fa3a6 with all four manifest updates from #170 and all 1,530 saved Lovable files through November 22. Final head 5ffac301 changes only the manifest, both lockfiles and four SBOM/checksum files; every app, database, workflow and security-test file matches saved main. Preserve Query/core 5.104.2, ws 8.23.0, seroval 1.7.9, seroval-plugins 1.7.8 and the local picomatch mitigation. Fresh compatible resolutions are user-event 14.6.13, lucide-react 1.74.0, panels 4.24.1 and typescript-eslint 8.73.0. Assembly, lockfile hygiene, floors and all 31 focused regressions pass; the temporary branch-only workflow is restored byte-for-byte. #170 remains open; nothing merged or published.
 - [ ] Review all 20 required checks on #171's final head before any merge or closure of #170. Blocked on external GitHub completion: initial final-head read has five successful checks, five skipped, 35 queued/running and no failures. No auto-merge enabled.
 

@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import ExcelJS from "exceljs";
 import { glob } from "glob";
-import { minimatch } from "minimatch";
+import { escape, minimatch } from "minimatch";
+import { bunInstalledVersions } from "./bun-installed-versions.mjs";
 import { describe, expect, it } from "vitest";
 
 describe("filesystem matcher security and compatibility", () => {
@@ -13,7 +14,7 @@ describe("filesystem matcher security and compatibility", () => {
     );
     for (const [name, floor] of [
       ["glob", [14, 0, 7]],
-      ["minimatch", [11, 0, 3]],
+      ["minimatch", [11, 0, 8]],
     ] as const) {
       const versions = Object.entries(lock.packages)
         .filter(
@@ -22,6 +23,13 @@ describe("filesystem matcher security and compatibility", () => {
             key === `node_modules/${name}`,
         )
         .map(([, entry]) => (entry as { version: string }).version);
+      versions.push(
+        ...bunInstalledVersions(
+          await readFile(path.resolve("bun.lock"), "utf8"),
+          name,
+          process.cwd(),
+        ).map((entry: { version: string }) => entry.version),
+      );
       expect(versions.length).toBeGreaterThan(0);
       for (const version of versions) {
         const parts = version.split(".").map(Number);
@@ -44,6 +52,14 @@ describe("filesystem matcher security and compatibility", () => {
   it("preserves positive and negative filename matching", () => {
     expect(minimatch("reports/booking.xlsx", "**/*.xlsx")).toBe(true);
     expect(minimatch("reports/booking.txt", "**/*.xlsx")).toBe(false);
+  });
+
+  it("escaped wildcard characters match only their literal input", () => {
+    for (const literal of ["[abc]", "[", "]", "*", "?", "a[b]*?.xlsx"]) {
+      const pattern = escape(literal);
+      expect(minimatch(literal, pattern)).toBe(true);
+      expect(minimatch("unrelated.xlsx", pattern)).toBe(false);
+    }
   });
 
   it("preserves spreadsheet export and import through the updated dependencies", async () => {

@@ -119,7 +119,11 @@ const FLOORS = {
     min: "1.23.2",
     reason: "react-router open-redirect via // paths",
   },
-  minimatch: { min: "9.0.6", reason: "minimatch ReDoS" },
+  minimatch: {
+    min: "11.0.8",
+    reason:
+      "GHSA-cf2h-pxjq-68xw (quadratic compilation), GHSA-c859-jr93-m5j4 (literal escaping), GHSA-hqmv-qgp3-jx75 (pattern cache exhaustion)",
+  },
   "brace-expansion": { min: "5.0.5", reason: "brace-expansion ReDoS" },
   picomatch: { min: "4.0.4", reason: "picomatch ReDoS" },
   browserslist: {
