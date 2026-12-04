@@ -400,6 +400,13 @@
       "when": 1796287631202,
       "tag": "0056_selected_security_fixes",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796376003788,
+      "tag": "0057_kitchen_reads_require_reservation_view",
+      "breakpoints": true
     }
   ]
 }

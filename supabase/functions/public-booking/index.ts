@@ -628,7 +628,7 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
           linked_group_id: existingRow?.linked_group_id ?? null,
           linked_siblings: [],
           capacity: {
-            current_load: capLoad,
+            current_load: null,
             capacity_total: capTotal,
             requested: guests_count ?? estimated_guests ?? 0,
           },
@@ -773,7 +773,7 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
             linked_group_id: null,
             linked_siblings: [],
             capacity: {
-              current_load: dupLoad,
+              current_load: null,
               capacity_total: dupCapacity,
               requested: guests_count ?? estimated_guests ?? 0,
             },
@@ -1452,10 +1452,8 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     }
 
     return new Response(
-      // `current_load` reported back to the caller is the POST-booking load
-      // (pre-existing load + the just-inserted reservation's guest count) so
-      // consumer-facing surfaces — and the cross-booking E2E — see the new
-      // reservation reflected in capacity immediately, without a re-query.
+      // `current_load` is never returned to the public caller: existing guest
+      // counts reveal a business's activity to strangers.
       JSON.stringify({
         success: true,
         warning,
@@ -1463,7 +1461,7 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
         linked_group_id: linked_group_id ?? null,
         linked_siblings,
         capacity: {
-          current_load: current_load + requestedGuests,
+          current_load: null,
           capacity_total,
           requested: requestedGuests,
         },

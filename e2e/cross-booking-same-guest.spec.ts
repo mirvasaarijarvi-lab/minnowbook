@@ -679,9 +679,8 @@ test.describe("Cross-booking: same guest, multiple resources/services", () => {
     // against the SAME `public-booking` edge function the PublicBooking page
     // consumes, so a passing assertion proves the reservation is visible to
     // consumer-facing surfaces:
-    //   1. Data-layer: response `capacity.current_load` MUST already include
-    //      the just-booked guests_count. This is the field the UI reads to
-    //      render slot availability and "X of Y seats taken".
+    //   1. Data-layer: response carries a capacity payload, without the
+    //      existing guest load, which is private to the business.
     //   2. Render-layer: navigate the SPA to /book/:slug and confirm the
     //      booking shell hydrates without a 404 / not-found.
     const verifyLegInUi = async (
@@ -691,15 +690,11 @@ test.describe("Cross-booking: same guest, multiple resources/services", () => {
     ) => {
       const cap: any = (result.body as any)?.capacity;
       expect(cap, `${label}: response missing capacity payload`).toBeTruthy();
+      // Existing guest load is never revealed to the public caller.
       expect(
-        typeof cap?.current_load,
-        `${label}: capacity.current_load must be numeric (got ${typeof cap?.current_load})`,
-      ).toBe("number");
-      expect(
-        cap.current_load,
-        `${label}: capacity.current_load=${cap.current_load} must be >= just-booked guests_count=${guestsCount} ` +
-          `so the public booking UI shows the reservation as taken`,
-      ).toBeGreaterThanOrEqual(guestsCount);
+        cap.current_load ?? null,
+        `${label}: current_load must not be exposed`,
+      ).toBeNull();
       await captureCheckpoint(page, testInfo, `${label}: before SPA reload`, {
         screenshot: false,
         extra: {

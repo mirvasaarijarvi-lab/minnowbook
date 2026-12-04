@@ -11,7 +11,10 @@
 // This test creates two legs (restaurant + venue) under one shared
 // linked_group_id and verifies all three contracts above.
 import "../_shared/load-env.ts";
-import { assertEquals, assert } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import {
+  assertEquals,
+  assert,
+} from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { makeReservationCleanup } from "../_shared/test-cleanup.ts";
 
 function requireEnv(...names: string[]): string {
@@ -59,7 +62,11 @@ async function callFn(body: Record<string, unknown>) {
   });
   const text = await res.text();
   let json: any = null;
-  try { json = JSON.parse(text); } catch { /* leave null */ }
+  try {
+    json = JSON.parse(text);
+  } catch {
+    /* leave null */
+  }
   return { res, json, text };
 }
 
@@ -223,7 +230,11 @@ Deno.test("public-booking: rejects malformed linked_group_id", async () => {
     guests_count: 2,
     linked_group_id: "not-a-uuid",
   });
-  assertEquals(res.status, 400, `expected 400, got ${res.status}: ${JSON.stringify(json)}`);
+  assertEquals(
+    res.status,
+    400,
+    `expected 400, got ${res.status}: ${JSON.stringify(json)}`,
+  );
   assert(
     typeof json?.error === "string" && /linked_group_id|uuid/i.test(json.error),
     `expected validation error mentioning linked_group_id, got: ${JSON.stringify(json)}`,
@@ -235,7 +246,7 @@ Deno.test("public-booking: rejects malformed linked_group_id", async () => {
 // booking flows rely on this so leg N+1 sees leg N's guests immediately
 // without a re-query, otherwise capacity drifts and over-booking is possible.
 Deno.test({
-  name: "public-booking: capacity.current_load reflects post-booking load (cross-booking regression)",
+  name: "public-booking: capacity.current_load is never exposed (cross-booking regression)",
   ignore: SERVICE_KEY.length === 0,
   sanitizeOps: true,
   sanitizeResources: true,
@@ -270,14 +281,13 @@ Deno.test({
         `leg1 status ${leg1.res.status}: ${JSON.stringify(leg1.json)}`,
       );
       const cap1 = leg1.json?.capacity;
-      assert(cap1, `leg1 must return capacity; got ${JSON.stringify(leg1.json)}`);
-      assertEquals(cap1.requested, 2, "leg1 requested must echo guests_count");
-      // POST-booking load must be at least the just-inserted guest count.
       assert(
-        typeof cap1.current_load === "number" && cap1.current_load >= 2,
-        `leg1 current_load must include just-inserted 2 guests; got ${JSON.stringify(cap1)}`,
+        cap1,
+        `leg1 must return capacity; got ${JSON.stringify(leg1.json)}`,
       );
-      const baseline = cap1.current_load; // pre-existing + 2
+      assertEquals(cap1.requested, 2, "leg1 requested must echo guests_count");
+      // Existing guest load is never revealed to the public caller.
+      assertEquals(cap1.current_load, null, "current_load must not be exposed");
 
       // Leg 2: same resource type + date, 3 guests. The function should
       // see leg1's guests already counted, so leg2.current_load ===
@@ -297,13 +307,12 @@ Deno.test({
         `leg2 status ${leg2.res.status}: ${JSON.stringify(leg2.json)}`,
       );
       const cap2 = leg2.json?.capacity;
-      assert(cap2, `leg2 must return capacity; got ${JSON.stringify(leg2.json)}`);
-      assertEquals(cap2.requested, 3);
-      assertEquals(
-        cap2.current_load,
-        baseline + 3,
-        `leg2 current_load must equal leg1 (${baseline}) + 3; got ${cap2.current_load}`,
+      assert(
+        cap2,
+        `leg2 must return capacity; got ${JSON.stringify(leg2.json)}`,
       );
+      assertEquals(cap2.requested, 3);
+      assertEquals(cap2.current_load, null, "current_load must not be exposed");
       // capacity_total stays stable across the two calls (same resource/date).
       if (cap1.capacity_total != null || cap2.capacity_total != null) {
         assertEquals(

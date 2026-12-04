@@ -29,7 +29,11 @@ Questions: privacy@mimmobook.com
 `;
 
 // deno-lint-ignore no-explicit-any
-async function safeSelect(client: any, table: string, filter: Record<string, unknown>) {
+async function safeSelect(
+  client: any,
+  table: string,
+  filter: Record<string, unknown>,
+) {
   try {
     let q = client.from(table).select("*");
     for (const [k, v] of Object.entries(filter)) q = q.eq(k, v as never);
@@ -41,14 +45,44 @@ async function safeSelect(client: any, table: string, filter: Record<string, unk
   }
 }
 
-export async function handleExportUserDataRequest(req: Request): Promise<Response> {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+// Reservations hold guest details, so only those in businesses where the
+// caller is still an approved member are exported.
+async function currentMemberReservations(client: any, userId: string) {
+  try {
+    const { data: m, error: mErr } = await client
+      .from("tenant_users")
+      .select("tenant_id")
+      .eq("user_id", userId)
+      .eq("is_approved", true);
+    if (mErr) return { error: mErr.message, rows: [] };
+    const tenantIds = (m ?? []).map((r: { tenant_id: string }) => r.tenant_id);
+    if (tenantIds.length === 0) return { rows: [] };
+    const { data, error } = await client
+      .from("reservations")
+      .select("*")
+      .eq("created_by", userId)
+      .in("tenant_id", tenantIds)
+      .limit(10000);
+    if (error) return { error: error.message, rows: [] };
+    return { rows: data ?? [] };
+  } catch (e) {
+    return { error: (e as Error).message, rows: [] };
+  }
+}
+
+export async function handleExportUserDataRequest(
+  req: Request,
+): Promise<Response> {
+  if (req.method === "OPTIONS")
+    return new Response("ok", { headers: corsHeaders });
 
   try {
-    const auth = await requireAuth(req, corsHeaders, { errorCode: "Unauthorized", errorMessage: "Unauthorized" });
+    const auth = await requireAuth(req, corsHeaders, {
+      errorCode: "Unauthorized",
+      errorMessage: "Unauthorized",
+    });
     if (auth instanceof Response) return auth;
     const { userId, email, adminClient: admin } = auth;
-
 
     // Rate limit: 1 successful export per 24h.
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -66,10 +100,16 @@ export async function handleExportUserDataRequest(req: Request): Promise<Respons
       return new Response(
         JSON.stringify({
           error: "rate_limited",
-          message: "You can request a personal data export once every 24 hours.",
-          retry_after_at: new Date(new Date(recent[0].created_at).getTime() + 24 * 60 * 60 * 1000).toISOString(),
+          message:
+            "You can request a personal data export once every 24 hours.",
+          retry_after_at: new Date(
+            new Date(recent[0].created_at).getTime() + 24 * 60 * 60 * 1000,
+          ).toISOString(),
         }),
-        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
       );
     }
 
@@ -85,7 +125,7 @@ export async function handleExportUserDataRequest(req: Request): Promise<Respons
       betaFeedback,
     ] = await Promise.all([
       safeSelect(admin, "tenant_users", { user_id: userId }),
-      safeSelect(admin, "reservations", { created_by: userId }),
+      currentMemberReservations(admin, userId),
       safeSelect(admin, "audit_log", { user_id: userId }),
       safeSelect(admin, "login_history", { user_id: userId }),
       safeSelect(admin, "notifications", { user_id: userId }),
@@ -131,10 +171,15 @@ export async function handleExportUserDataRequest(req: Request): Promise<Respons
     });
   } catch (e) {
     console.error("[export-user-data] error", e);
-    return new Response(JSON.stringify({ error: "An internal error occurred. Please try again." }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        error: "An internal error occurred. Please try again.",
+      }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
+    );
   }
 }
 

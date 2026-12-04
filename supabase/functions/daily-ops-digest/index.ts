@@ -12,14 +12,12 @@ import { getCorsHeaders } from "../_shared/http-headers.ts";
 import { requireAuth } from "../_shared/require-auth.ts";
 import { sendManagedEmail } from "../_shared/managed-email.ts";
 
-
 const SENDER_DOMAIN = "notify.mimmobook.com";
 const KITCHEN_TYPES = ["restaurant", "catering", "venue"];
 const LODGING_TYPES = ["hotel", "guesthouse", "cottage", "camping"];
 const MAX_TENANTS_PER_RUN = 200;
 export const SEND_LOCAL_HOUR = 6;
 const DEFAULT_TIMEZONE = "Europe/Helsinki";
-
 
 function escapeHtml(str: unknown): string {
   return String(str ?? "")
@@ -31,8 +29,12 @@ function escapeHtml(str: unknown): string {
 }
 
 /** Recipients come from tenant settings, so re-validate before we mail them. */
-export function normalizeRecipients(raw: unknown, fallback?: unknown): string[] {
-  const source = Array.isArray(raw) && raw.length > 0 ? raw : (fallback ? [fallback] : []);
+export function normalizeRecipients(
+  raw: unknown,
+  fallback?: unknown,
+): string[] {
+  const source =
+    Array.isArray(raw) && raw.length > 0 ? raw : fallback ? [fallback] : [];
   const seen = new Set<string>();
   for (const entry of source) {
     if (typeof entry !== "string") continue;
@@ -46,7 +48,8 @@ export function normalizeRecipients(raw: unknown, fallback?: unknown): string[] 
 
 /** Tenant timezones come from settings, so fall back when they are unusable. */
 export function normalizeTimezone(raw: unknown): string {
-  if (typeof raw !== "string" || raw.trim().length === 0) return DEFAULT_TIMEZONE;
+  if (typeof raw !== "string" || raw.trim().length === 0)
+    return DEFAULT_TIMEZONE;
   const tz = raw.trim();
   try {
     new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());
@@ -57,7 +60,10 @@ export function normalizeTimezone(raw: unknown): string {
 }
 
 /** Wall-clock parts for `now` as seen inside `timeZone`. */
-function localParts(now: Date, timeZone: string): { date: string; hour: number } {
+function localParts(
+  now: Date,
+  timeZone: string,
+): { date: string; hour: number } {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -67,7 +73,10 @@ function localParts(now: Date, timeZone: string): { date: string; hour: number }
     hourCycle: "h23",
   }).formatToParts(now);
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-  return { date: `${get("year")}-${get("month")}-${get("day")}`, hour: Number(get("hour")) };
+  return {
+    date: `${get("year")}-${get("month")}-${get("day")}`,
+    hour: Number(get("hour")),
+  };
 }
 
 /** Local hour of the tenant, used to gate the hourly cron down to one send. */
@@ -79,12 +88,14 @@ export function tenantLocalHour(now: Date, timeZone: unknown): number {
  * The digest always covers "the day the venue is about to work", counted from
  * the tenant's own calendar rather than UTC.
  */
-export function digestDate(now: Date, timeZone: unknown = DEFAULT_TIMEZONE): string {
+export function digestDate(
+  now: Date,
+  timeZone: unknown = DEFAULT_TIMEZONE,
+): string {
   const today = localParts(now, normalizeTimezone(timeZone)).date;
   const [y, m, d] = today.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
 }
-
 
 type DigestRow = {
   reservation_type: string;
@@ -99,18 +110,31 @@ type DigestRow = {
   special_requests: string | null;
 };
 
-export function buildDigestHtml(businessName: string, date: string, rows: DigestRow[]): string {
-  const kitchen = rows.filter((r) => KITCHEN_TYPES.includes(r.reservation_type));
-  const lodging = rows.filter((r) => LODGING_TYPES.includes(r.reservation_type));
+export function buildDigestHtml(
+  businessName: string,
+  date: string,
+  rows: DigestRow[],
+): string {
+  const kitchen = rows.filter((r) =>
+    KITCHEN_TYPES.includes(r.reservation_type),
+  );
+  const lodging = rows.filter((r) =>
+    LODGING_TYPES.includes(r.reservation_type),
+  );
   const other = rows.filter(
-    (r) => !KITCHEN_TYPES.includes(r.reservation_type) && !LODGING_TYPES.includes(r.reservation_type),
+    (r) =>
+      !KITCHEN_TYPES.includes(r.reservation_type) &&
+      !LODGING_TYPES.includes(r.reservation_type),
   );
 
   const section = (title: string, list: DigestRow[]) => {
     if (list.length === 0) return "";
     const items = list
       .map(
-        (r, i) => `<tr style="background-color:${i % 2 === 0 ? "#faf8f5" : "#ffffff"}">
+        (
+          r,
+          i,
+        ) => `<tr style="background-color:${i % 2 === 0 ? "#faf8f5" : "#ffffff"}">
         <td style="padding:8px 12px;font-family:'Inter',Arial,sans-serif;font-size:13px;color:#1E1519;white-space:nowrap">${escapeHtml(r.start_time ? String(r.start_time).slice(0, 5) : "-")}</td>
         <td style="padding:8px 12px;font-family:'Inter',Arial,sans-serif;font-size:13px;color:#1E1519">${escapeHtml(r.guest_name)}</td>
         <td style="padding:8px 12px;font-family:'Inter',Arial,sans-serif;font-size:13px;color:#63516E">${escapeHtml(r.guests_count ?? r.estimated_guests ?? "-")}</td>
@@ -141,7 +165,9 @@ type TenantSetting = {
   timezone: unknown;
 };
 
-export async function handleDailyOpsDigestRequest(req: Request): Promise<Response> {
+export async function handleDailyOpsDigestRequest(
+  req: Request,
+): Promise<Response> {
   const corsHeaders = getCorsHeaders(req, { allowMethods: "POST, OPTIONS" });
 
   if (req.method === "OPTIONS") {
@@ -154,10 +180,13 @@ export async function handleDailyOpsDigestRequest(req: Request): Promise<Respons
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
 
-  const serviceRoleKey = (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "").trim();
+  const serviceRoleKey = (
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+  ).trim();
   const supabaseUrl = (Deno.env.get("SUPABASE_URL") ?? "").trim();
   const authHeader = req.headers.get("Authorization");
-  const isCron = Boolean(serviceRoleKey) && authHeader === `Bearer ${serviceRoleKey}`;
+  const isCron =
+    Boolean(serviceRoleKey) && authHeader === `Bearer ${serviceRoleKey}`;
 
   const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
   const wantsTestSend = (body as Record<string, unknown>).test === true;
@@ -165,10 +194,13 @@ export async function handleDailyOpsDigestRequest(req: Request): Promise<Respons
   // Two callers, two authorization paths: the hourly cron presents the service
   // role key, staff press "send test digest" with their own session.
   let staffTenantId: string | null = null;
+  let callerEmail: string | null = null;
   if (!isCron) {
     if (!wantsTestSend) return json({ error: "Unauthorized" }, 401);
 
-    const auth = await requireAuth(req, corsHeaders, { caller: "daily-ops-digest" });
+    const auth = await requireAuth(req, corsHeaders, {
+      caller: "daily-ops-digest",
+    });
     if (auth instanceof Response) return auth;
 
     const { data: membership } = await auth.adminClient
@@ -178,10 +210,21 @@ export async function handleDailyOpsDigestRequest(req: Request): Promise<Respons
       .maybeSingle();
 
     const allowedRoles = ["owner", "admin", "superadmin"];
-    if (!membership || membership.is_approved === false || !allowedRoles.includes(String(membership.role))) {
+    if (
+      !membership ||
+      membership.is_approved === false ||
+      !allowedRoles.includes(String(membership.role))
+    ) {
       return json({ error: "Insufficient permissions" }, 403);
     }
     staffTenantId = membership.tenant_id as string;
+    // Test sends go only to the requester's own sign-in address.
+    const { data: callerUser } = await auth.adminClient.auth.admin.getUserById(
+      auth.userId,
+    );
+    callerEmail = callerUser?.user?.email?.trim().toLowerCase() || null;
+    if (!callerEmail)
+      return json({ error: "No valid recipients configured." }, 400);
   }
 
   try {
@@ -193,7 +236,9 @@ export async function handleDailyOpsDigestRequest(req: Request): Promise<Respons
 
     let query = admin
       .from("tenant_settings")
-      .select("tenant_id, business_name, business_email, ops_digest_recipients, timezone")
+      .select(
+        "tenant_id, business_name, business_email, ops_digest_recipients, timezone",
+      )
       .eq("ops_digest_enabled", true)
       .limit(MAX_TENANTS_PER_RUN);
 
@@ -201,7 +246,9 @@ export async function handleDailyOpsDigestRequest(req: Request): Promise<Respons
     if (staffTenantId) {
       query = admin
         .from("tenant_settings")
-        .select("tenant_id, business_name, business_email, ops_digest_recipients, timezone")
+        .select(
+          "tenant_id, business_name, business_email, ops_digest_recipients, timezone",
+        )
         .eq("tenant_id", staffTenantId)
         .limit(1);
     }
@@ -223,13 +270,28 @@ export async function handleDailyOpsDigestRequest(req: Request): Promise<Respons
 
       // The cron fires hourly; only the tenants whose local clock just struck
       // SEND_LOCAL_HOUR are mailed, so the digest never drifts with DST.
-      if (!staffTenantId && tenantLocalHour(now, timezone) !== SEND_LOCAL_HOUR) {
+      if (
+        !staffTenantId &&
+        tenantLocalHour(now, timezone) !== SEND_LOCAL_HOUR
+      ) {
         skipped++;
         continue;
       }
       dueTenants++;
 
-      const recipients = normalizeRecipients(setting.ops_digest_recipients, setting.business_email);
+      const recipients = callerEmail
+        ? [callerEmail]
+        : await approvedRecipients(
+            admin,
+            setting.tenant_id,
+            normalizeRecipients(
+              setting.ops_digest_recipients,
+              setting.business_email,
+            ),
+            typeof setting.business_email === "string"
+              ? setting.business_email
+              : null,
+          );
       if (recipients.length === 0) {
         skipped++;
         continue;
@@ -259,7 +321,11 @@ export async function handleDailyOpsDigestRequest(req: Request): Promise<Respons
         .order("start_time", { ascending: true, nullsFirst: false })
         .limit(300);
 
-      const html = buildDigestHtml(setting.business_name || "MimmoBook", date, (rows ?? []) as DigestRow[]);
+      const html = buildDigestHtml(
+        setting.business_name || "MimmoBook",
+        date,
+        (rows ?? []) as DigestRow[],
+      );
       const subjectPrefix = staffTenantId ? "Test run sheet" : "Run sheet";
 
       for (const to of recipients) {
@@ -274,7 +340,10 @@ export async function handleDailyOpsDigestRequest(req: Request): Promise<Respons
           });
           if (!result.sent) continue;
         } catch (sendErr) {
-          console.error("Failed to send digest", sendErr instanceof Error ? sendErr.message : sendErr);
+          console.error(
+            "Failed to send digest",
+            sendErr instanceof Error ? sendErr.message : sendErr,
+          );
           continue;
         }
         enqueued++;
@@ -301,3 +370,29 @@ export async function handleDailyOpsDigestRequest(req: Request): Promise<Respons
 
 Deno.serve(handleDailyOpsDigestRequest);
 
+// The digest contains guest details, so it only goes to the business email or
+// to approved members of that business, never to arbitrary addresses.
+async function approvedRecipients(
+  // deno-lint-ignore no-explicit-any
+  admin: any,
+  tenantId: string,
+  candidates: string[],
+  businessEmail: string | null,
+): Promise<string[]> {
+  if (candidates.length === 0) return [];
+  const allowed = new Set<string>();
+  const biz = businessEmail?.trim().toLowerCase();
+  if (biz) allowed.add(biz);
+  const { data: members } = await admin
+    .from("tenant_users")
+    .select("user_id")
+    .eq("tenant_id", tenantId)
+    .eq("is_approved", true)
+    .limit(200);
+  for (const m of (members ?? []) as { user_id: string }[]) {
+    const { data } = await admin.auth.admin.getUserById(m.user_id);
+    const e = data?.user?.email?.trim().toLowerCase();
+    if (e) allowed.add(e);
+  }
+  return candidates.filter((c) => allowed.has(c.trim().toLowerCase()));
+}
