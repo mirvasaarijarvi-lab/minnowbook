@@ -33,7 +33,8 @@ const repoRoot = path.resolve(__dirname, "..", "..");
 const FLOORS = {
   seroval: {
     min: "1.8.3",
-    reason: "AIKIDO-2026-434724, AIKIDO-2026-672022, 893376, 486770, 722541, 495499, 571319",
+    reason:
+      "AIKIDO-2026-434724, AIKIDO-2026-672022, 893376, 486770, 722541, 495499, 571319",
   },
   "seroval-plugins": {
     min: "1.7.8",

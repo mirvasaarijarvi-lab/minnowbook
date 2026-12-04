@@ -8,8 +8,14 @@ import {
 } from "../_shared/booking-error-codes.ts";
 import { corsHeaders } from "../_shared/http-headers.ts";
 import { sendManagedEmail } from "../_shared/managed-email.ts";
-import { applyDedupFilters, RETRY_WINDOW_MINUTES } from "../_shared/booking-dedup.ts";
-import { parseSeatingTimes, validateOccasionBooking } from "../_shared/special-occasions.ts";
+import {
+  applyDedupFilters,
+  RETRY_WINDOW_MINUTES,
+} from "../_shared/booking-dedup.ts";
+import {
+  parseSeatingTimes,
+  validateOccasionBooking,
+} from "../_shared/special-occasions.ts";
 
 function escapeHtml(str: string): string {
   return String(str ?? "")
@@ -42,8 +48,7 @@ export const _publicBookingTestHooks: {
  * without spinning up Deno.serve.
  */
 export type ServiceRoleKeyCheck =
-  | { ok: true; serviceRoleKey: string }
-  | { ok: false; response: Response };
+  { ok: true; serviceRoleKey: string } | { ok: false; response: Response };
 
 /**
  * Guard executed at the top of the request handler, BEFORE createClient
@@ -102,7 +107,12 @@ setInterval(() => {
 }, 300_000);
 
 // --- Input validation ---
-function validateString(val: unknown, field: string, maxLen: number, required = false): string | null {
+function validateString(
+  val: unknown,
+  field: string,
+  maxLen: number,
+  required = false,
+): string | null {
   if (val === undefined || val === null || val === "") {
     if (required) throw new Error(`${field} is required`);
     return null;
@@ -116,11 +126,17 @@ function validateString(val: unknown, field: string, maxLen: number, required = 
 
 function validateEmail(val: unknown): string {
   const s = validateString(val, "email", 255, true)!;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) throw new Error("Invalid email format");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s))
+    throw new Error("Invalid email format");
   return s.toLowerCase();
 }
 
-function validateInt(val: unknown, field: string, min: number, max: number): number | null {
+function validateInt(
+  val: unknown,
+  field: string,
+  min: number,
+  max: number,
+): number | null {
   if (val === undefined || val === null || val === "") return null;
   const n = typeof val === "number" ? val : parseInt(String(val), 10);
   if (isNaN(n) || n < min || n > max) throw new Error(`Invalid ${field}`);
@@ -130,28 +146,42 @@ function validateInt(val: unknown, field: string, min: number, max: number): num
 function validateDate(val: unknown, field: string): string | null {
   const s = validateString(val, field, 10);
   if (!s) return null;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw new Error(`Invalid ${field} format`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s))
+    throw new Error(`Invalid ${field} format`);
   return s;
 }
 
 function validateTime(val: unknown, field: string): string | null {
   const s = validateString(val, field, 8);
   if (!s) return null;
-  if (!/^\d{2}:\d{2}(:\d{2})?$/.test(s)) throw new Error(`Invalid ${field} format`);
+  if (!/^\d{2}:\d{2}(:\d{2})?$/.test(s))
+    throw new Error(`Invalid ${field} format`);
   return s;
 }
 
-function validateUuid(val: unknown, field: string, required = false): string | null {
+function validateUuid(
+  val: unknown,
+  field: string,
+  required = false,
+): string | null {
   const s = validateString(val, field, 36, required);
   if (!s) return null;
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s))
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)
+  )
     throw new Error(`Invalid ${field} format`);
   return s;
 }
 
 const VALID_TYPES = ["restaurant", "venue", "guesthouse", "hotel", "custom"];
 const VALID_ROOM_TYPES = ["single", "double", "suite", "dorm"];
-const VALID_EVENT_TYPES = ["wedding", "corporate", "birthday", "conference", "other"];
+const VALID_EVENT_TYPES = [
+  "wedding",
+  "corporate",
+  "birthday",
+  "conference",
+  "other",
+];
 const VALID_PRICING_TYPES = ["menu", "fixed_price", "quote"];
 const VALID_SUB_TYPES = ["dine_in", "catering", "popup"];
 const VALID_STALL_SIZES = ["small", "medium", "large"];
@@ -215,7 +245,8 @@ async function computeCapacity(
   if (siteId) resQuery = resQuery.eq("site_id", siteId);
   const { data: resRows } = await resQuery;
   const capacity_total = (resRows ?? []).reduce(
-    (s: number, r: any) => s + (typeof r.capacity === "number" ? r.capacity : 0),
+    (s: number, r: any) =>
+      s + (typeof r.capacity === "number" ? r.capacity : 0),
     0,
   );
 
@@ -246,7 +277,9 @@ async function computeCapacity(
  * resulting DB-state invariants without going through the deployed
  * function URL.
  */
-export const handlePublicBookingRequest = async (req: Request): Promise<Response> => {
+export const handlePublicBookingRequest = async (
+  req: Request,
+): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -257,8 +290,17 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     "unknown";
   if (!checkRateLimit(clientIp)) {
     return new Response(
-      JSON.stringify({ error: "Too many booking requests. Please try again later." }),
-      { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "60" } },
+      JSON.stringify({
+        error: "Too many booking requests. Please try again later.",
+      }),
+      {
+        status: 429,
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json",
+          "Retry-After": "60",
+        },
+      },
     );
   }
 
@@ -282,15 +324,20 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     return keyCheck.response;
   }
   const serviceRoleKey = keyCheck.serviceRoleKey;
-  const adminClient = _publicBookingTestHooks.createClient(supabaseUrl, serviceRoleKey);
-
+  const adminClient = _publicBookingTestHooks.createClient(
+    supabaseUrl,
+    serviceRoleKey,
+  );
 
   // Set once an idempotency key has been claimed but not yet bound to a
   // reservation, so a rejected request releases the key for a genuine retry.
   let pendingIdempotency: { tenant_id: string; key: string } | null = null;
 
   try {
-    const contentLength = parseInt(req.headers.get("content-length") || "0", 10);
+    const contentLength = parseInt(
+      req.headers.get("content-length") || "0",
+      10,
+    );
     if (contentLength > 50 * 1024) {
       return new Response(JSON.stringify({ error: "Request too large" }), {
         status: 413,
@@ -329,7 +376,9 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
       const extraKeys = Object.keys(body).filter((k) => !allowedKeys.has(k));
       const sourceRaw = (body as Record<string, unknown>).source;
       const sourceFromBody =
-        typeof sourceRaw === "string" && sourceRaw.length > 0 && sourceRaw.length <= 100
+        typeof sourceRaw === "string" &&
+        sourceRaw.length > 0 &&
+        sourceRaw.length <= 100
           ? sourceRaw
           : undefined;
 
@@ -400,34 +449,55 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
       );
     }
 
-
-
-
     const tenant_id = validateUuid(body.tenant_id, "tenant_id", true)!;
-    const guest_name = validateString(body.guest_name, "guest_name", 100, true)!;
+    const guest_name = validateString(
+      body.guest_name,
+      "guest_name",
+      100,
+      true,
+    )!;
     const guest_email = validateEmail(body.guest_email);
     const guest_phone = validateString(body.guest_phone, "guest_phone", 30);
     const guests_count = validateInt(body.guests_count, "guests_count", 1, 500);
     const date = validateDate(body.date, "date");
     if (!date) throw new Error("date is required");
     const start_time = validateTime(body.start_time, "start_time");
-    const special_requests = validateString(body.special_requests, "special_requests", 500);
+    const special_requests = validateString(
+      body.special_requests,
+      "special_requests",
+      500,
+    );
 
     // Optional cross-booking link. When the same guest is booked across
     // multiple resources/services in one flow, the caller passes a single
     // shared `linked_group_id` (UUID) on every leg. Each leg is still its
     // own row, but they're discoverable as siblings via this column.
-    const linked_group_id = validateUuid(body.linked_group_id, "linked_group_id", false);
+    const linked_group_id = validateUuid(
+      body.linked_group_id,
+      "linked_group_id",
+      false,
+    );
 
     // Optional special occasion (staff-defined event day, e.g. a Christmas
     // dinner with fixed sittings). Validated against the stored occasion
     // further below, once tenant and date are known.
-    const special_occasion_id = validateUuid(body.special_occasion_id, "special_occasion_id", false);
+    const special_occasion_id = validateUuid(
+      body.special_occasion_id,
+      "special_occasion_id",
+      false,
+    );
 
-    const reservation_type = validateString(body.reservation_type, "reservation_type", 20, true)!;
-    if (!VALID_TYPES.includes(reservation_type)) throw new Error("Invalid reservation type");
+    const reservation_type = validateString(
+      body.reservation_type,
+      "reservation_type",
+      20,
+      true,
+    )!;
+    if (!VALID_TYPES.includes(reservation_type))
+      throw new Error("Invalid reservation type");
 
-    const isAccommodation = reservation_type === "hotel" || reservation_type === "guesthouse";
+    const isAccommodation =
+      reservation_type === "hotel" || reservation_type === "guesthouse";
     const isVenue = reservation_type === "venue";
     const isRestaurant = reservation_type === "restaurant";
 
@@ -437,7 +507,8 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     if (isAccommodation) {
       check_out_date = validateDate(body.check_out_date, "check_out_date");
       room_type = validateString(body.room_type, "room_type", 20);
-      if (room_type && !VALID_ROOM_TYPES.includes(room_type)) throw new Error("Invalid room type");
+      if (room_type && !VALID_ROOM_TYPES.includes(room_type))
+        throw new Error("Invalid room type");
       breakfast_included = body.breakfast_included === true;
     }
 
@@ -446,8 +517,14 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     let catering_needed = false;
     if (isVenue) {
       event_type = validateString(body.event_type, "event_type", 20);
-      if (event_type && !VALID_EVENT_TYPES.includes(event_type)) throw new Error("Invalid event type");
-      estimated_guests = validateInt(body.estimated_guests, "estimated_guests", 1, 10000);
+      if (event_type && !VALID_EVENT_TYPES.includes(event_type))
+        throw new Error("Invalid event type");
+      estimated_guests = validateInt(
+        body.estimated_guests,
+        "estimated_guests",
+        1,
+        10000,
+      );
       catering_needed = body.catering_needed === true;
     }
 
@@ -466,36 +543,55 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     let stall_fee: number | null = null;
 
     if (isRestaurant) {
-      restaurant_sub_type = validateString(body.restaurant_sub_type, "restaurant_sub_type", 20) ?? "dine_in";
-      if (!VALID_SUB_TYPES.includes(restaurant_sub_type)) throw new Error("Invalid restaurant sub-type");
+      restaurant_sub_type =
+        validateString(body.restaurant_sub_type, "restaurant_sub_type", 20) ??
+        "dine_in";
+      if (!VALID_SUB_TYPES.includes(restaurant_sub_type))
+        throw new Error("Invalid restaurant sub-type");
 
       if (restaurant_sub_type === "dine_in") {
         pricing_type = validateString(body.pricing_type, "pricing_type", 20);
-        if (pricing_type && !VALID_PRICING_TYPES.includes(pricing_type)) throw new Error("Invalid pricing type");
+        if (pricing_type && !VALID_PRICING_TYPES.includes(pricing_type))
+          throw new Error("Invalid pricing type");
         if (pricing_type === "fixed_price" && body.fixed_price) {
           const fp = parseFloat(String(body.fixed_price));
-          if (isNaN(fp) || fp < 0 || fp > 999999) throw new Error("Invalid price");
+          if (isNaN(fp) || fp < 0 || fp > 999999)
+            throw new Error("Invalid price");
           price_eur = fp;
         }
       }
 
       if (restaurant_sub_type === "catering") {
-        delivery_address = validateString(body.delivery_address, "delivery_address", 200);
-        dietary_notes = validateString(body.dietary_notes, "dietary_notes", 300);
+        delivery_address = validateString(
+          body.delivery_address,
+          "delivery_address",
+          200,
+        );
+        dietary_notes = validateString(
+          body.dietary_notes,
+          "dietary_notes",
+          300,
+        );
         equipment_needed = body.equipment_needed === true;
         staff_needed = body.staff_needed === true;
       }
 
       if (restaurant_sub_type === "popup") {
-        festival_name = validateString(body.festival_name, "festival_name", 100);
+        festival_name = validateString(
+          body.festival_name,
+          "festival_name",
+          100,
+        );
         stall_size = validateString(body.stall_size, "stall_size", 20);
-        if (stall_size && !VALID_STALL_SIZES.includes(stall_size)) throw new Error("Invalid stall size");
+        if (stall_size && !VALID_STALL_SIZES.includes(stall_size))
+          throw new Error("Invalid stall size");
         electricity_needed = body.electricity_needed === true;
         water_needed = body.water_needed === true;
         food_permits = validateString(body.food_permits, "food_permits", 300);
         if (body.stall_fee !== undefined && body.stall_fee !== null) {
           const sf = parseFloat(String(body.stall_fee));
-          if (isNaN(sf) || sf < 0 || sf > 999999) throw new Error("Invalid stall fee");
+          if (isNaN(sf) || sf < 0 || sf > 999999)
+            throw new Error("Invalid stall fee");
           stall_fee = sf;
         }
       }
@@ -508,42 +604,74 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     // For wellness, each selected service carries a duration_min in 5-min
     // steps (5 to 480). Total duration is later used to compute end_time.
     let selected_sub_services:
-      | { id: string; name: string; price_eur: number | null; qty: number; duration_min?: number | null }[]
+      | {
+          id: string;
+          name: string;
+          price_eur: number | null;
+          qty: number;
+          duration_min?: number | null;
+        }[]
       | null = null;
     if (
       (reservation_type === "custom" || reservation_type === "wellness") &&
       Array.isArray(body.selected_sub_services)
     ) {
-      if (body.selected_sub_services.length > 50) throw new Error("Too many sub-services");
-      const cleaned: { id: string; name: string; price_eur: number | null; qty: number; duration_min?: number | null }[] = [];
+      if (body.selected_sub_services.length > 50)
+        throw new Error("Too many sub-services");
+      const cleaned: {
+        id: string;
+        name: string;
+        price_eur: number | null;
+        qty: number;
+        duration_min?: number | null;
+      }[] = [];
       for (const raw of body.selected_sub_services) {
         if (!raw || typeof raw !== "object") continue;
         const id = validateString((raw as any).id, "sub_service.id", 64, true)!;
-        const name = validateString((raw as any).name, "sub_service.name", 100, true)!;
+        const name = validateString(
+          (raw as any).name,
+          "sub_service.name",
+          100,
+          true,
+        )!;
         // Wellness services don't multiply: a customer either ticks a service or not.
-        const qtyN = reservation_type === "wellness"
-          ? 1
-          : (validateInt((raw as any).qty, "sub_service.qty", 1, 99) ?? 1);
+        const qtyN =
+          reservation_type === "wellness"
+            ? 1
+            : (validateInt((raw as any).qty, "sub_service.qty", 1, 99) ?? 1);
         let price: number | null = null;
         const rawPrice = (raw as any).price_eur;
         if (rawPrice !== undefined && rawPrice !== null && rawPrice !== "") {
-          const p = typeof rawPrice === "number" ? rawPrice : parseFloat(String(rawPrice));
-          if (isNaN(p) || p < 0 || p > 999999) throw new Error("Invalid sub_service.price_eur");
+          const p =
+            typeof rawPrice === "number"
+              ? rawPrice
+              : parseFloat(String(rawPrice));
+          if (isNaN(p) || p < 0 || p > 999999)
+            throw new Error("Invalid sub_service.price_eur");
           price = p;
         }
         let duration: number | null = null;
         const rawDur = (raw as any).duration_min;
         if (rawDur !== undefined && rawDur !== null && rawDur !== "") {
-          const d = typeof rawDur === "number" ? rawDur : parseInt(String(rawDur), 10);
-          if (isNaN(d) || d < 5 || d > 480 || (d % 5) !== 0) {
-            throw new Error("sub_service.duration_min must be a multiple of 5 between 5 and 480");
+          const d =
+            typeof rawDur === "number" ? rawDur : parseInt(String(rawDur), 10);
+          if (isNaN(d) || d < 5 || d > 480 || d % 5 !== 0) {
+            throw new Error(
+              "sub_service.duration_min must be a multiple of 5 between 5 and 480",
+            );
           }
           duration = d;
         }
         if (reservation_type === "wellness" && duration === null) {
           throw new Error("Wellness services require a duration_min");
         }
-        cleaned.push({ id, name, price_eur: price, qty: qtyN, duration_min: duration });
+        cleaned.push({
+          id,
+          name,
+          price_eur: price,
+          qty: qtyN,
+          duration_min: duration,
+        });
       }
       if (cleaned.length > 0) selected_sub_services = cleaned;
     }
@@ -556,8 +684,12 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
       .maybeSingle();
     if (tenantErr) {
       // Database hiccup, not a bad link: tell the guest to retry.
-      console.error("[public-booking] business lookup failed", { code: tenantErr.code });
-      const e: any = new Error("Booking is temporarily unavailable. Please try again in a moment.");
+      console.error("[public-booking] business lookup failed", {
+        code: tenantErr.code,
+      });
+      const e: any = new Error(
+        "Booking is temporarily unavailable. Please try again in a moment.",
+      );
       e.http_status = 503;
       e.error_code = "TENANT_LOOKUP_FAILED";
       throw e;
@@ -565,7 +697,9 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     if (!tenant) {
       // Never log the ID itself; only whether it is one of the all-zero test IDs.
       const testProbe = tenant_id.startsWith("00000000-0000-0000-0000-");
-      console.warn("[public-booking] unknown business in booking link", { test_probe: testProbe });
+      console.warn("[public-booking] unknown business in booking link", {
+        test_probe: testProbe,
+      });
       const e: any = new Error("Tenant not found");
       e.http_status = 404;
       e.error_code = "TENANT_NOT_FOUND";
@@ -587,15 +721,25 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     // accepted request produced.
     const rawIdemKey =
       (req.headers.get("idempotency-key") ?? "").trim() ||
-      (typeof body.idempotency_key === "string" ? body.idempotency_key.trim() : "");
+      (typeof body.idempotency_key === "string"
+        ? body.idempotency_key.trim()
+        : "");
     let idempotencyKey: string | null = null;
     if (rawIdemKey) {
-      if (rawIdemKey.length < 8 || rawIdemKey.length > 200 || /[\u0000-\u001f]/.test(rawIdemKey)) {
+      if (
+        rawIdemKey.length < 8 ||
+        rawIdemKey.length > 200 ||
+        /[\u0000-\u001f]/.test(rawIdemKey)
+      ) {
         return new Response(
           JSON.stringify({
-            error: "Idempotency key must be 8 to 200 characters without control characters",
+            error:
+              "Idempotency key must be 8 to 200 characters without control characters",
           }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+          {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
         );
       }
       idempotencyKey = rawIdemKey;
@@ -608,13 +752,14 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
         .select("id, linked_group_id, guests_count")
         .eq("id", reservationId)
         .maybeSingle();
-      const { capacity_total: capTotal, current_load: capLoad } = await computeCapacity(
-        adminClient,
-        tenant_id,
-        reservation_type,
-        date,
-        validateUuid(body.site_id, "site_id", false),
-      );
+      const { capacity_total: capTotal, current_load: capLoad } =
+        await computeCapacity(
+          adminClient,
+          tenant_id,
+          reservation_type,
+          date,
+          validateUuid(body.site_id, "site_id", false),
+        );
       return new Response(
         JSON.stringify({
           success: true,
@@ -659,8 +804,13 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
       };
       const stillInProgress = () =>
         new Response(
-          JSON.stringify({ error: "A booking with this idempotency key is still in progress" }),
-          { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+          JSON.stringify({
+            error: "A booking with this idempotency key is still in progress",
+          }),
+          {
+            status: 409,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
         );
 
       const { data: known } = await adminClient
@@ -681,7 +831,9 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
         // request is mid-flight. Never fall through to a second booking.
         const winnerId = await awaitWinner();
         if (winnerId) {
-          console.log(`[public-booking] idempotent replay; returning reservation ${winnerId}`);
+          console.log(
+            `[public-booking] idempotent replay; returning reservation ${winnerId}`,
+          );
           return await respondWithExisting(winnerId);
         }
         return stillInProgress();
@@ -696,7 +848,9 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
       if (claimErr) {
         const winnerId = await awaitWinner();
         if (winnerId) {
-          console.log(`[public-booking] idempotent replay; returning reservation ${winnerId}`);
+          console.log(
+            `[public-booking] idempotent replay; returning reservation ${winnerId}`,
+          );
           return await respondWithExisting(winnerId);
         }
         // The claim vanished before it was bound: try once more to own it.
@@ -723,7 +877,9 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     // explicit idempotency key, that mechanism above already covers retries and
     // this heuristic is skipped entirely.
     if (!idempotencyKey) {
-      const since = new Date(Date.now() - RETRY_WINDOW_MINUTES * 60_000).toISOString();
+      const since = new Date(
+        Date.now() - RETRY_WINDOW_MINUTES * 60_000,
+      ).toISOString();
       const baseDupQuery = adminClient
         .from("reservations")
         .select("id, linked_group_id, guests_count, created_at")
@@ -749,18 +905,22 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
       const { data: existing, error: dupErr } = await dupQuery.maybeSingle();
 
       if (dupErr) {
-        console.warn("[public-booking] duplicate lookup failed", dupErr.message);
+        console.warn(
+          "[public-booking] duplicate lookup failed",
+          dupErr.message,
+        );
       } else if (existing) {
         console.log(
           `[public-booking] duplicate request ignored; returning reservation ${existing.id}`,
         );
-        const { capacity_total: dupCapacity, current_load: dupLoad } = await computeCapacity(
-          adminClient,
-          tenant_id,
-          reservation_type,
-          date,
-          validateUuid(body.site_id, "site_id", false),
-        );
+        const { capacity_total: dupCapacity, current_load: dupLoad } =
+          await computeCapacity(
+            adminClient,
+            tenant_id,
+            reservation_type,
+            date,
+            validateUuid(body.site_id, "site_id", false),
+          );
         // Never echo the existing booking's references: the caller has not
         // proved they own it, so only a generic "already received" answer
         // is returned.
@@ -790,14 +950,20 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     // so a guest can never combine codes and staff always see which single
     // code was applied.
     const MULTI_CODE_ERROR = "Only one promo code can be used per booking";
-    if (Array.isArray(body.promo_code) || Array.isArray((body as Record<string, unknown>).promo_codes)) {
+    if (
+      Array.isArray(body.promo_code) ||
+      Array.isArray((body as Record<string, unknown>).promo_codes)
+    ) {
       throw new Error(MULTI_CODE_ERROR);
     }
     const pluralCode = (body as Record<string, unknown>).promo_codes;
     if (typeof pluralCode === "string" && pluralCode.trim() !== "") {
       throw new Error(MULTI_CODE_ERROR);
     }
-    if (typeof body.promo_code === "string" && /[,;+|/&]|\s/.test(body.promo_code.trim())) {
+    if (
+      typeof body.promo_code === "string" &&
+      /[,;+|/&]|\s/.test(body.promo_code.trim())
+    ) {
       throw new Error(MULTI_CODE_ERROR);
     }
     const promo_code = validateString(body.promo_code, "promo_code", 50);
@@ -808,11 +974,14 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     if (promo_code) {
       // Atomic claim: validates active/window/max_uses/applies_to and increments
       // used_count in a single SQL statement, preventing concurrent overuse.
-      const { data: claimed, error: claimErr } = await adminClient.rpc("claim_discount_code", {
-        p_tenant_id: tenant_id,
-        p_code: promo_code.toUpperCase(),
-        p_reservation_type: reservation_type,
-      });
+      const { data: claimed, error: claimErr } = await adminClient.rpc(
+        "claim_discount_code",
+        {
+          p_tenant_id: tenant_id,
+          p_code: promo_code.toUpperCase(),
+          p_reservation_type: reservation_type,
+        },
+      );
 
       if (claimErr) {
         console.error("[public-booking] claim_discount_code failed", claimErr);
@@ -851,12 +1020,17 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     if (special_occasion_id) {
       const { data: occasion, error: occasionErr } = await adminClient
         .from("special_occasions")
-        .select("id, name, occasion_date, reservation_type, capacity, booking_type, seating_times, is_active")
+        .select(
+          "id, name, occasion_date, reservation_type, capacity, booking_type, seating_times, is_active",
+        )
         .eq("tenant_id", tenant_id)
         .eq("id", special_occasion_id)
         .maybeSingle();
       if (occasionErr) {
-        console.error("[public-booking] special occasion lookup failed", occasionErr);
+        console.error(
+          "[public-booking] special occasion lookup failed",
+          occasionErr,
+        );
         throw new Error("Special occasion could not be verified");
       }
 
@@ -884,18 +1058,25 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
           INACTIVE: "This special occasion is no longer available",
           WRONG_DATE: "This special occasion is on a different date",
           WRONG_TYPE: "This special occasion is not available for this service",
-          SEATING_REQUIRED: "Please choose a sitting time for this special occasion",
+          SEATING_REQUIRED:
+            "Please choose a sitting time for this special occasion",
           INVALID_SEATING: "Please choose one of the offered sitting times",
           FULL: `This special occasion is fully booked${
-            typeof check.remaining === "number" ? ` (${check.remaining} seat(s) left)` : ""
+            typeof check.remaining === "number"
+              ? ` (${check.remaining} seat(s) left)`
+              : ""
           }`,
         };
-        const err = new Error(messages[check.reason] ?? "This special occasion cannot be booked");
-        (err as any).error_code = OCCASION_REASON_TO_CODE[check.reason] ??
+        const err = new Error(
+          messages[check.reason] ?? "This special occasion cannot be booked",
+        );
+        (err as any).error_code =
+          OCCASION_REASON_TO_CODE[check.reason] ??
           OCCASION_ERROR_CODES.OCCASION_UNAVAILABLE;
         (err as any).occasion = {
           name: (occasion as any)?.name ?? null,
-          remaining: typeof check.remaining === "number" ? check.remaining : null,
+          remaining:
+            typeof check.remaining === "number" ? check.remaining : null,
           seatingTimes: parseSeatingTimes((occasion as any)?.seating_times),
           seating: start_time ? String(start_time).slice(0, 5) : null,
         } satisfies OccasionErrorContext;
@@ -924,7 +1105,6 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
           ],
         });
         throw err;
-
       }
 
       validatedOccasionSeating = check.seating;
@@ -983,7 +1163,9 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     if (resource_id) {
       const { data: r } = await adminClient
         .from("resources")
-        .select("id, resource_type, price_per_night, breakfast_price_per_person, room_type_pricing, sub_services")
+        .select(
+          "id, resource_type, price_per_night, breakfast_price_per_person, room_type_pricing, sub_services",
+        )
         .eq("tenant_id", tenant_id)
         .eq("id", resource_id)
         .maybeSingle();
@@ -991,7 +1173,9 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     } else if (isAccommodation) {
       const { data: r } = await adminClient
         .from("resources")
-        .select("id, resource_type, price_per_night, breakfast_price_per_person, room_type_pricing, sub_services")
+        .select(
+          "id, resource_type, price_per_night, breakfast_price_per_person, room_type_pricing, sub_services",
+        )
         .eq("tenant_id", tenant_id)
         .in("resource_type", ["hotel", "guesthouse"])
         .eq("is_active", true)
@@ -1008,15 +1192,20 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     // we drop the price entirely (staff must set it at confirmation time)
     // rather than echo back whatever the caller submitted.
     const subServicesList: Array<{ name?: string; price_eur?: number | null }> =
-      Array.isArray(pricingResource?.sub_services) ? pricingResource.sub_services : [];
-    const maxSubPrice = subServicesList.length > 0
-      ? Math.max(
-          0,
-          ...subServicesList.map((s) =>
-            s && s.price_eur != null && isFinite(Number(s.price_eur)) ? Number(s.price_eur) : 0,
-          ),
-        )
-      : 0;
+      Array.isArray(pricingResource?.sub_services)
+        ? pricingResource.sub_services
+        : [];
+    const maxSubPrice =
+      subServicesList.length > 0
+        ? Math.max(
+            0,
+            ...subServicesList.map((s) =>
+              s && s.price_eur != null && isFinite(Number(s.price_eur))
+                ? Number(s.price_eur)
+                : 0,
+            ),
+          )
+        : 0;
 
     if (pricing_type === "fixed_price") {
       const canonical = maxSubPrice > 0 ? maxSubPrice : null;
@@ -1029,11 +1218,17 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     }
 
     if (restaurant_sub_type === "popup") {
-      const stallEntry = subServicesList.find((s) =>
-        typeof s?.name === "string" && /stall\s*fee|booth\s*fee|pitch\s*fee/i.test(s.name),
+      const stallEntry = subServicesList.find(
+        (s) =>
+          typeof s?.name === "string" &&
+          /stall\s*fee|booth\s*fee|pitch\s*fee/i.test(s.name),
       );
       let canonical: number | null = null;
-      if (stallEntry && stallEntry.price_eur != null && isFinite(Number(stallEntry.price_eur))) {
+      if (
+        stallEntry &&
+        stallEntry.price_eur != null &&
+        isFinite(Number(stallEntry.price_eur))
+      ) {
         canonical = Number(stallEntry.price_eur);
       } else if (maxSubPrice > 0) {
         canonical = maxSubPrice;
@@ -1055,15 +1250,26 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     // server-side sub_services configuration and its price replaced with the
     // canonical one. Unknown services keep no price.
     if (selected_sub_services) {
-      const canonList = subServicesList as Array<{ id?: string; name?: string; price_eur?: number | null }>;
+      const canonList = subServicesList as Array<{
+        id?: string;
+        name?: string;
+        price_eur?: number | null;
+      }>;
       selected_sub_services = selected_sub_services.map((s) => {
         const match =
-          canonList.find((c) => c && typeof c.id === "string" && c.id === s.id) ??
           canonList.find(
-            (c) => c && typeof c.name === "string" && c.name.trim().toLowerCase() === s.name.trim().toLowerCase(),
+            (c) => c && typeof c.id === "string" && c.id === s.id,
+          ) ??
+          canonList.find(
+            (c) =>
+              c &&
+              typeof c.name === "string" &&
+              c.name.trim().toLowerCase() === s.name.trim().toLowerCase(),
           );
         const canonical =
-          match && match.price_eur != null && isFinite(Number(match.price_eur)) ? Number(match.price_eur) : null;
+          match && match.price_eur != null && isFinite(Number(match.price_eur))
+            ? Number(match.price_eur)
+            : null;
         if (s.price_eur != null && s.price_eur !== canonical) {
           reasons.push(
             `[PRICE_OVERRIDE_SUBSERVICE] Client-supplied sub_service price ignored; using server canonical=${canonical ?? "null"}. (${idCtx})`,
@@ -1114,7 +1320,8 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     if (special_occasion_id) {
       insertData.special_occasion_id = special_occasion_id;
       // For a sittings occasion the validated sitting time is authoritative.
-      if (validatedOccasionSeating) insertData.start_time = `${validatedOccasionSeating}:00`;
+      if (validatedOccasionSeating)
+        insertData.start_time = `${validatedOccasionSeating}:00`;
     }
 
     if (discount_type && discount_value) {
@@ -1137,7 +1344,10 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
       // Persist the breakfast rate actually used in the calculation (from the
       // resource, never the request body) so reports can split the stored
       // total into room and breakfast lines without guessing a default.
-      if (breakfast_included && pricingResource?.breakfast_price_per_person != null) {
+      if (
+        breakfast_included &&
+        pricingResource?.breakfast_price_per_person != null
+      ) {
         const bf = Number(pricingResource.breakfast_price_per_person);
         if (isFinite(bf) && bf >= 0) insertData.breakfast_price_per_person = bf;
       }
@@ -1177,9 +1387,14 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     // Wellness: compute end_time = start_time + sum(duration_min) so the
     // slot occupies the correct length on the calendar. Skipped silently
     // when start_time or services are missing (no end_time recorded).
-    if (reservation_type === "wellness" && start_time && selected_sub_services) {
+    if (
+      reservation_type === "wellness" &&
+      start_time &&
+      selected_sub_services
+    ) {
       const totalMin = selected_sub_services.reduce(
-        (acc, s) => acc + (typeof s.duration_min === "number" ? s.duration_min : 0),
+        (acc, s) =>
+          acc + (typeof s.duration_min === "number" ? s.duration_min : 0),
         0,
       );
       if (totalMin > 0 && totalMin <= 480) {
@@ -1189,12 +1404,13 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
         const [hh, mm] = start_time.split(":").map((n) => parseInt(n, 10));
         const startMin = hh * 60 + mm;
         const endMin = Math.min(startMin + totalMin, 24 * 60 - 1);
-        const eh = Math.floor(endMin / 60).toString().padStart(2, "0");
+        const eh = Math.floor(endMin / 60)
+          .toString()
+          .padStart(2, "0");
         const em = (endMin % 60).toString().padStart(2, "0");
         insertData.end_time = `${eh}:${em}:00`;
       }
     }
-
 
     const { data: insertedRes, error: insertErr } = await adminClient
       .from("reservations")
@@ -1207,7 +1423,9 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
       );
       reasons.push(
         rejectionTag(
-          seatGuardFull ? OCCASION_ERROR_CODES.OCCASION_FULL : "DB_INSERT_FAILED",
+          seatGuardFull
+            ? OCCASION_ERROR_CODES.OCCASION_FULL
+            : "DB_INSERT_FAILED",
         ),
       );
       reasons.push(
@@ -1241,12 +1459,17 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
       // The special_occasions seat guard trigger rejects an insert that
       // would oversell an occasion. Surface that as a precise
       // "fully booked" refusal instead of a generic failure.
-      if (special_occasion_id && /fully booked/i.test(insertErr.message ?? "")) {
+      if (
+        special_occasion_id &&
+        /fully booked/i.test(insertErr.message ?? "")
+      ) {
         const fullErr = new Error(insertErr.message);
         (fullErr as any).error_code = OCCASION_ERROR_CODES.OCCASION_FULL;
         (fullErr as any).occasion = {
           remaining: 0,
-          seating: validatedOccasionSeating ? validatedOccasionSeating.slice(0, 5) : null,
+          seating: validatedOccasionSeating
+            ? validatedOccasionSeating.slice(0, 5)
+            : null,
         } satisfies OccasionErrorContext;
         throw fullErr;
       }
@@ -1258,11 +1481,17 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     if (idempotencyKey) {
       const { error: bindErr } = await adminClient
         .from("booking_idempotency")
-        .update({ reservation_id: insertedRes.id, completed_at: new Date().toISOString() })
+        .update({
+          reservation_id: insertedRes.id,
+          completed_at: new Date().toISOString(),
+        })
         .eq("tenant_id", tenant_id)
         .eq("idempotency_key", idempotencyKey);
       if (bindErr) {
-        console.warn("[public-booking] idempotency bind failed", bindErr.message);
+        console.warn(
+          "[public-booking] idempotency bind failed",
+          bindErr.message,
+        );
       } else {
         pendingIdempotency = null;
       }
@@ -1290,23 +1519,41 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
     try {
       const { data: settings } = await adminClient
         .from("tenant_settings")
-        .select("business_name, business_email, primary_color, logo_url, default_language")
+        .select(
+          "business_name, business_email, primary_color, logo_url, default_language",
+        )
         .eq("tenant_id", tenant_id)
         .maybeSingle();
 
-      const businessName = settings?.business_name || tenant.name || "Mimmobook";
+      const businessName =
+        settings?.business_name || tenant.name || "Mimmobook";
       const lang = body.language || settings?.default_language || "en";
       // Only MimmoBook's own hosts may appear in guest email links.
-      const findBookingUrl = `${(typeof body.origin === "string" && /^https:\/\/([a-z0-9-]+\.)*mimmobook\.com$/i.test(body.origin) ? body.origin : "https://mimmobook.com")}/find-booking`;
-      const logoUrl = settings?.logo_url || "https://lsgznskkxadplwnxplhd.supabase.co/storage/v1/object/public/tenant-assets/email-assets%2Flogo-color.png";
+      const findBookingUrl = `${typeof body.origin === "string" && /^https:\/\/([a-z0-9-]+\.)*mimmobook\.com$/i.test(body.origin) ? body.origin : "https://mimmobook.com"}/find-booking`;
+      const logoUrl =
+        settings?.logo_url ||
+        "https://lsgznskkxadplwnxplhd.supabase.co/storage/v1/object/public/tenant-assets/email-assets%2Flogo-color.png";
 
-      const ackTranslations: Record<string, { subject: string; title: string; greeting: string; body: string; footer: string; regards: string; manage: string; manageLink: string }> = {
+      const ackTranslations: Record<
+        string,
+        {
+          subject: string;
+          title: string;
+          greeting: string;
+          body: string;
+          footer: string;
+          regards: string;
+          manage: string;
+          manageLink: string;
+        }
+      > = {
         en: {
           subject: `We received your booking request — ${businessName}`,
           title: "Booking Received",
           greeting: "Dear",
           body: "Thank you for your booking request. We will review it and get back to you shortly.",
-          footer: "You will receive a confirmation email once your booking is approved.",
+          footer:
+            "You will receive a confirmation email once your booking is approved.",
           regards: "Best regards,",
           manage: "Need to view, change, or cancel this booking?",
           manageLink: "Find my booking",
@@ -1326,7 +1573,8 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
           title: "Bokning mottagen",
           greeting: "Kära",
           body: "Tack för din bokningsförfrågan. Vi kommer att granska den och återkomma inom kort.",
-          footer: "Du får ett bekräftelsemeddelande när din bokning har godkänts.",
+          footer:
+            "Du får ett bekräftelsemeddelande när din bokning har godkänts.",
           regards: "Med vänliga hälsningar,",
           manage: "Vill du se, ändra eller avboka den här bokningen?",
           manageLink: "Hitta min bokning",
@@ -1336,16 +1584,27 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
       const tr = ackTranslations[lang] || ackTranslations.en;
       const dlLabels: Record<string, Record<string, string>> = {
         en: { type: "Type", date: "Date", time: "Time", guests: "Guests" },
-        fi: { type: "Tyyppi", date: "Päivämäärä", time: "Aika", guests: "Vieraat" },
+        fi: {
+          type: "Tyyppi",
+          date: "Päivämäärä",
+          time: "Aika",
+          guests: "Vieraat",
+        },
         sv: { type: "Typ", date: "Datum", time: "Tid", guests: "Gäster" },
       };
       const dl = dlLabels[lang] || dlLabels.en;
 
       const rows: string[] = [];
-      rows.push(`<tr style="background-color:#faf8f5"><td style="padding:10px 16px;font-weight:600;color:#1E1519;border-right:1px solid #e8e0d8;width:40%;font-family:'Inter',Arial,sans-serif;font-size:14px">${dl.type}</td><td style="padding:10px 16px;color:#63516E;font-family:'Inter',Arial,sans-serif;font-size:14px">${reservation_type}</td></tr>`);
-      rows.push(`<tr style="background-color:#ffffff"><td style="padding:10px 16px;font-weight:600;color:#1E1519;border-right:1px solid #e8e0d8;width:40%;font-family:'Inter',Arial,sans-serif;font-size:14px">${dl.date}</td><td style="padding:10px 16px;color:#63516E;font-family:'Inter',Arial,sans-serif;font-size:14px">${date}${start_time ? ` ${start_time.slice(0, 5)}` : ""}</td></tr>`);
+      rows.push(
+        `<tr style="background-color:#faf8f5"><td style="padding:10px 16px;font-weight:600;color:#1E1519;border-right:1px solid #e8e0d8;width:40%;font-family:'Inter',Arial,sans-serif;font-size:14px">${dl.type}</td><td style="padding:10px 16px;color:#63516E;font-family:'Inter',Arial,sans-serif;font-size:14px">${reservation_type}</td></tr>`,
+      );
+      rows.push(
+        `<tr style="background-color:#ffffff"><td style="padding:10px 16px;font-weight:600;color:#1E1519;border-right:1px solid #e8e0d8;width:40%;font-family:'Inter',Arial,sans-serif;font-size:14px">${dl.date}</td><td style="padding:10px 16px;color:#63516E;font-family:'Inter',Arial,sans-serif;font-size:14px">${date}${start_time ? ` ${start_time.slice(0, 5)}` : ""}</td></tr>`,
+      );
       if (guests_count) {
-        rows.push(`<tr style="background-color:#faf8f5"><td style="padding:10px 16px;font-weight:600;color:#1E1519;border-right:1px solid #e8e0d8;width:40%;font-family:'Inter',Arial,sans-serif;font-size:14px">${dl.guests}</td><td style="padding:10px 16px;color:#63516E;font-family:'Inter',Arial,sans-serif;font-size:14px">${guests_count}</td></tr>`);
+        rows.push(
+          `<tr style="background-color:#faf8f5"><td style="padding:10px 16px;font-weight:600;color:#1E1519;border-right:1px solid #e8e0d8;width:40%;font-family:'Inter',Arial,sans-serif;font-size:14px">${dl.guests}</td><td style="padding:10px 16px;color:#63516E;font-family:'Inter',Arial,sans-serif;font-size:14px">${guests_count}</td></tr>`,
+        );
       }
 
       const ackHtml = `<!DOCTYPE html>
@@ -1438,7 +1697,10 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
           // Only legs submitted in this same booking session (last 30 min),
           // so a caller who knows another guest's email and group id cannot
           // read that guest's earlier bookings.
-          .gte("created_at", new Date(Date.now() - 30 * 60 * 1000).toISOString());
+          .gte(
+            "created_at",
+            new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+          );
         if (sibErr) {
           console.warn(
             `[CROSS_BOOKING_SIBLINGS_FAILED] ${sibErr.message} (group=${linked_group_id})`,
@@ -1457,7 +1719,10 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
       JSON.stringify({
         success: true,
         warning,
-        reservation: { id: insertedRes.id, linked_group_id: linked_group_id ?? null },
+        reservation: {
+          id: insertedRes.id,
+          linked_group_id: linked_group_id ?? null,
+        },
         linked_group_id: linked_group_id ?? null,
         linked_siblings,
         capacity: {
@@ -1480,26 +1745,37 @@ export const handlePublicBookingRequest = async (req: Request): Promise<Response
           .eq("idempotency_key", pendingIdempotency.key)
           .is("reservation_id", null);
       } catch (releaseError) {
-        console.warn("[public-booking] idempotency release failed", releaseError);
+        console.warn(
+          "[public-booking] idempotency release failed",
+          releaseError,
+        );
       }
     }
     // Forward validator-thrown messages (safe, user-facing copy) so the
     // booking UI can surface a precise reason. Anything that isn't an
     // Error instance is treated as opaque and replaced with a generic
     // message to avoid leaking internal details.
-    const message = error instanceof Error && typeof error.message === "string" && error.message.length > 0
-      ? error.message
-      : "Invalid request";
+    const message =
+      error instanceof Error &&
+      typeof error.message === "string" &&
+      error.message.length > 0
+        ? error.message
+        : "Invalid request";
     const errorCode = (error as any)?.error_code;
     const occasionContext = (error as any)?.occasion;
-    return new Response(JSON.stringify({
-      error: message,
-      ...(typeof errorCode === "string" ? { error_code: errorCode } : {}),
-      ...(occasionContext ? { occasion: occasionContext } : {}),
-    }), {
-      status: [404, 503].includes((error as any)?.http_status) ? (error as any).http_status : 400,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        error: message,
+        ...(typeof errorCode === "string" ? { error_code: errorCode } : {}),
+        ...(occasionContext ? { occasion: occasionContext } : {}),
+      }),
+      {
+        status: [404, 503].includes((error as any)?.http_status)
+          ? (error as any).http_status
+          : 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
+    );
   }
 };
 

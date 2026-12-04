@@ -21,8 +21,11 @@ export const getStaffGuideContent = createServerFn({ method: "GET" })
       .eq("is_approved", true)
       .limit(1);
     if (error || !rows || rows.length === 0) {
-      const { data: isAdmin } = await supabase.rpc("is_system_admin", { p_user_id: userId });
-      if (isAdmin !== true) throw new Error("Unauthorized: no approved membership");
+      const { data: isAdmin } = await supabase.rpc("is_system_admin", {
+        p_user_id: userId,
+      });
+      if (isAdmin !== true)
+        throw new Error("Unauthorized: no approved membership");
     }
     const { guideContent } = await import("./staff-guide-content.server");
     return guideContent[data.lang];

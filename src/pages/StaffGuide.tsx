@@ -63,7 +63,6 @@ const guideIcons: Record<string, React.ReactNode> = {
   Zap: <Zap className="h-6 w-6" />,
 };
 
-
 /* ─── Visual Mockup Components ─── */
 
 const MockupLogin = () => (
@@ -677,7 +676,6 @@ const TierOverviewCard = ({
 };
 
 /* ─── Guide Content ─── */
-
 
 /* ─── Main Component ─── */
 
