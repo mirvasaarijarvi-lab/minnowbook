@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { bunInstalledVersions } from "./bun-installed-versions.mjs";
 
 describe("seroval injection regressions", () => {
-  it("resolves only seroval 1.8.2 across both lockfiles", () => {
+  it("resolves only seroval 1.8.3 across both lockfiles", () => {
     const npm = JSON.parse(readFileSync("package-lock.json", "utf8"));
     const versions = Object.entries<any>(npm.packages)
       .filter(([key]) => key.endsWith("node_modules/seroval"))
@@ -19,7 +19,7 @@ describe("seroval injection regressions", () => {
       ).map((entry) => entry.version),
     );
     expect(versions.length).toBeGreaterThanOrEqual(2);
-    expect(new Set(versions)).toEqual(new Set(["1.8.2"]));
+    expect(new Set(versions)).toEqual(new Set(["1.8.3"]));
   });
 
   it("decodes many Error values without capturing stack traces (AIKIDO-2026-672022)", () => {
