@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:2b95c0e8-00fd-5f9f-893a-86253fd0a178",
+  "serialNumber": "urn:uuid:768816e6-52a2-5947-a522-6149a6f2506f",
   "version": 1,
   "metadata": {
     "tools": [
@@ -20,7 +20,7 @@
       "properties": [
         {
           "name": "dependencies:sha256",
-          "value": "0b6fd62d68e92cfae81c5a9faafb469112e8c34a70d09a7d2bc9bedabf7089b8"
+          "value": "a0d0a03c996d9a57a0b482f3c467394553a8ad03c8dc470237920a43d1ba748c"
         }
       ]
     }
@@ -51,11 +51,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@lovable.dev%2Femail-js@0.9.0",
+      "bom-ref": "pkg:npm/@lovable.dev%2Femail-js@0.11.0",
       "type": "library",
       "name": "@lovable.dev/email-js",
-      "version": "0.9.0",
-      "purl": "pkg:npm/@lovable.dev%2Femail-js@0.9.0",
+      "version": "0.11.0",
+      "purl": "pkg:npm/@lovable.dev%2Femail-js@0.11.0",
       "scope": "required"
     },
     {
@@ -91,11 +91,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@playwright%2Ftest@1.65.1",
+      "bom-ref": "pkg:npm/@playwright%2Ftest@1.65.2",
       "type": "library",
       "name": "@playwright/test",
-      "version": "1.65.1",
-      "purl": "pkg:npm/@playwright%2Ftest@1.65.1",
+      "version": "1.65.2",
+      "purl": "pkg:npm/@playwright%2Ftest@1.65.2",
       "scope": "required"
     },
     {
@@ -331,11 +331,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@supabase%2Fsupabase-js@2.119.2",
+      "bom-ref": "pkg:npm/@supabase%2Fsupabase-js@2.120.0",
       "type": "library",
       "name": "@supabase/supabase-js",
-      "version": "2.119.2",
-      "purl": "pkg:npm/@supabase%2Fsupabase-js@2.119.2",
+      "version": "2.120.0",
+      "purl": "pkg:npm/@supabase%2Fsupabase-js@2.120.0",
       "scope": "required"
     },
     {
@@ -371,19 +371,19 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@tanstack%2Freact-start@1.169.7",
+      "bom-ref": "pkg:npm/@tanstack%2Freact-start@1.170.0",
       "type": "library",
       "name": "@tanstack/react-start",
-      "version": "1.169.7",
-      "purl": "pkg:npm/@tanstack%2Freact-start@1.169.7",
+      "version": "1.170.0",
+      "purl": "pkg:npm/@tanstack%2Freact-start@1.170.0",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@tanstack%2Frouter-plugin@1.169.0",
+      "bom-ref": "pkg:npm/@tanstack%2Frouter-plugin@1.170.0",
       "type": "library",
       "name": "@tanstack/router-plugin",
-      "version": "1.169.0",
-      "purl": "pkg:npm/@tanstack%2Frouter-plugin@1.169.0",
+      "version": "1.170.0",
+      "purl": "pkg:npm/@tanstack%2Frouter-plugin@1.170.0",
       "scope": "required"
     },
     {
@@ -411,11 +411,11 @@
       "scope": "optional"
     },
     {
-      "bom-ref": "pkg:npm/@testing-library%2Fuser-event@14.6.12",
+      "bom-ref": "pkg:npm/@testing-library%2Fuser-event@14.6.14",
       "type": "library",
       "name": "@testing-library/user-event",
-      "version": "14.6.12",
-      "purl": "pkg:npm/@testing-library%2Fuser-event@14.6.12",
+      "version": "14.6.14",
+      "purl": "pkg:npm/@testing-library%2Fuser-event@14.6.14",
       "scope": "required"
     },
     {
@@ -491,11 +491,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/dompurify@3.5.0",
+      "bom-ref": "pkg:npm/dompurify@3.5.1",
       "type": "library",
       "name": "dompurify",
-      "version": "3.5.0",
-      "purl": "pkg:npm/dompurify@3.5.0",
+      "version": "3.5.1",
+      "purl": "pkg:npm/dompurify@3.5.1",
       "scope": "required"
     },
     {
@@ -571,11 +571,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/flatted@3.4.4",
+      "bom-ref": "pkg:npm/flatted@3.5.1",
       "type": "library",
       "name": "flatted",
-      "version": "3.4.4",
-      "purl": "pkg:npm/flatted@3.4.4",
+      "version": "3.5.1",
+      "purl": "pkg:npm/flatted@3.5.1",
       "scope": "required"
     },
     {
@@ -619,11 +619,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/lucide-react@1.83.0",
+      "bom-ref": "pkg:npm/lucide-react@1.87.0",
       "type": "library",
       "name": "lucide-react",
-      "version": "1.83.0",
-      "purl": "pkg:npm/lucide-react@1.83.0",
+      "version": "1.87.0",
+      "purl": "pkg:npm/lucide-react@1.87.0",
       "scope": "required"
     },
     {
@@ -659,19 +659,19 @@
       "scope": "optional"
     },
     {
-      "bom-ref": "pkg:npm/postgres@4.1.0",
+      "bom-ref": "pkg:npm/postgres@4.2.0",
       "type": "library",
       "name": "postgres",
-      "version": "4.1.0",
-      "purl": "pkg:npm/postgres@4.1.0",
+      "version": "4.2.0",
+      "purl": "pkg:npm/postgres@4.2.0",
       "scope": "optional"
     },
     {
-      "bom-ref": "pkg:npm/prettier@3.10.1",
+      "bom-ref": "pkg:npm/prettier@3.10.2",
       "type": "library",
       "name": "prettier",
-      "version": "3.10.1",
-      "purl": "pkg:npm/prettier@3.10.1",
+      "version": "3.10.2",
+      "purl": "pkg:npm/prettier@3.10.2",
       "scope": "optional"
     },
     {
@@ -731,11 +731,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/tailwind-merge@3.7.1",
+      "bom-ref": "pkg:npm/tailwind-merge@3.7.3",
       "type": "library",
       "name": "tailwind-merge",
-      "version": "3.7.1",
-      "purl": "pkg:npm/tailwind-merge@3.7.1",
+      "version": "3.7.3",
+      "purl": "pkg:npm/tailwind-merge@3.7.3",
       "scope": "required"
     },
     {
@@ -779,11 +779,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/vite@8.4.0",
+      "bom-ref": "pkg:npm/vite@8.4.1",
       "type": "library",
       "name": "vite",
-      "version": "8.4.0",
-      "purl": "pkg:npm/vite@8.4.0",
+      "version": "8.4.1",
+      "purl": "pkg:npm/vite@8.4.1",
       "scope": "optional"
     },
     {
