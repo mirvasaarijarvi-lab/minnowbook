@@ -40,6 +40,11 @@ const FLOORS = {
     min: "1.7.8",
     reason: "AIKIDO-2026-363572, AIKIDO-2026-468160, AIKIDO-2026-574852",
   },
+  unstorage: {
+    min: "2.0.0-alpha.11",
+    reason:
+      "GHSA-2xh8-rx79-g84q (path traversal), GHSA-wwj3-fjp3-wfmc (prefixStorage namespace escape), GHSA-f334-rqgm-fqwm (authorize key mismatch)",
+  },
   // Each entry locks in the patched floor for a security-critical
   // dependency. Bump `min` whenever a new patched release ships and
   // refresh lockfiles in the same commit.
