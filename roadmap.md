@@ -1,5 +1,7 @@
 # Dependency sync
 
+- [x] Fix December 9's unzipper Zip Slip audit failure with 0.12.5 and a 0.12.4 minimum override/floor in both lockfiles; refresh inventories. Both extraction APIs reject sibling-prefix traversal, spreadsheet round trips and Query pins pass (12 tests), and the unchanged production audit gate reports zero blockers/waivers. Lint, formatting, lockfile consistency and preview build pass. Fresh GitHub checks remain unverified; nothing published or merged.
+
 - [x] Address December 3's blocked cross-spawn security job: public main and local settings already configure Bun and track both lockfiles, unlike the failed npm job's evidence. Update ESLint's only cross-spawn resolution from 7.0.6 to 7.1.2 within its existing range in both lockfiles, refresh inventories and enforce a patched floor. All 13 targeted regressions, lint, lockfile consistency and the full npm audit gate pass; native Windows execution and a fresh GitHub security-update job remain unverified. Dependabot refresh/sync code follows the existing Bun plus npm-lock rule and is unchanged. Local picomatch risk remains open; nothing published or merged.
 
 - [x] Fix the three minimatch advisories shown on December 3: both lockfiles resolve 11.0.10 with a minimum security floor of 11.0.8, inventories refreshed, and all 13 matcher/export/Query-pin regressions pass. The unchanged moderate production audit gate reports zero blockers and no minimatch advisory remains in the full audit. Local picomatch risk remains open; full GitHub checks not run. Nothing published or merged.

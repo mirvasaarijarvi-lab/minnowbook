@@ -31,6 +31,11 @@ const repoRoot = path.resolve(__dirname, "..", "..");
  * Bump these when a new patched release ships.
  */
 const FLOORS = {
+  unzipper: {
+    min: "0.12.4",
+    reason:
+      "GHSA-2756-j7rr-9464 (sibling-prefix Zip Slip arbitrary file write)",
+  },
   seroval: {
     min: "1.8.3",
     reason:
