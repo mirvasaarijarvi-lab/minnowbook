@@ -5,6 +5,7 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { fileURLToPath } from "node:url";
 
 // E2E_PREVIEW_BUILD=1 disables the nitro deploy plugin so `vite build` emits the
 // plain TanStack Start server bundle at dist/server/server.js, which
@@ -17,6 +18,20 @@ const isE2EPreviewBuild = process.env["E2E_PREVIEW_BUILD"] === "1";
 
 export default defineConfig({
   ...(isE2EPreviewBuild ? { nitro: false as const } : {}),
+  vite: {
+    resolve: {
+      alias: {
+        // Payroll only uses in-memory workbooks. Use ExcelJS's browser bundle
+        // in SSR too, avoiding Node archive/S3 code and its optional SDK.
+        exceljs: fileURLToPath(
+          new URL(
+            "./node_modules/exceljs/dist/exceljs.min.js",
+            import.meta.url,
+          ),
+        ),
+      },
+    },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

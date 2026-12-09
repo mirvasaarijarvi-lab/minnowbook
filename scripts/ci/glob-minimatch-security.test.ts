@@ -1,11 +1,17 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import ExcelJS from "exceljs";
 import { glob } from "glob";
 import { escape, minimatch } from "minimatch";
 import { bunInstalledVersions } from "./bun-installed-versions.mjs";
 import { describe, expect, it } from "vitest";
+
+// This filesystem compatibility probe deliberately exercises the Node entry,
+// unlike payroll's in-memory browser-bundle round trips.
+const ExcelJS: typeof import("exceljs") = createRequire(import.meta.url)(
+  "exceljs",
+);
 
 describe("filesystem matcher security and compatibility", () => {
   it("locks only patched glob and minimatch releases", async () => {

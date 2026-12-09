@@ -69,6 +69,13 @@ export default defineConfig({
     },
   },
   resolve: {
-    alias: { "@": path.resolve(__dirname, "./src") },
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+      // Exercise the same in-memory ExcelJS bundle used by preview/publish.
+      exceljs: path.resolve(
+        __dirname,
+        "node_modules/exceljs/dist/exceljs.min.js",
+      ),
+    },
   },
 });
