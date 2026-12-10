@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:2b95c0e8-00fd-5f9f-893a-86253fd0a178",
+  "serialNumber": "urn:uuid:649763f6-e206-54b6-917a-96cccde57fae",
   "version": 1,
   "metadata": {
     "tools": [
@@ -20,7 +20,7 @@
       "properties": [
         {
           "name": "dependencies:sha256",
-          "value": "950fc8a6327227e6f441358f1758f48f93a44eaa4787434c02e1fa3417d7f06f"
+          "value": "68621da7efc902a5f5446dd9ffa7f7f12683609733b60c79d222fef06975982f"
         }
       ]
     }
@@ -571,11 +571,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/flatted@3.4.4",
+      "bom-ref": "pkg:npm/flatted@3.6.1",
       "type": "library",
       "name": "flatted",
-      "version": "3.4.4",
-      "purl": "pkg:npm/flatted@3.4.4",
+      "version": "3.6.1",
+      "purl": "pkg:npm/flatted@3.6.1",
       "scope": "required"
     },
     {
