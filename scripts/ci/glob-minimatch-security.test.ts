@@ -1,4 +1,5 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -19,8 +20,8 @@ describe("filesystem matcher security and compatibility", () => {
       await readFile(path.resolve("package-lock.json"), "utf8"),
     );
     for (const [name, floor] of [
-      ["glob", [14, 0, 7]],
-      ["minimatch", [11, 0, 8]],
+      ["glob", [14, 0, 9]],
+      ["minimatch", [11, 0, 12]],
     ] as const) {
       const versions = Object.entries(lock.packages)
         .filter(
@@ -44,6 +45,76 @@ describe("filesystem matcher security and compatibility", () => {
           floor[1] * 100000 + floor[2],
         );
       }
+    }
+  });
+
+  it("does not reuse a matcher poisoned by inherited defaults", () => {
+    for (const mode of ["defaults", "options"]) {
+      const output = execFileSync(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          `
+        import { minimatch } from "minimatch";
+        const evil = JSON.parse('{"__proto__":{"nocase":true},"braceExpandMax":5}');
+        const mode = ${JSON.stringify(mode)};
+        if (mode === "defaults") minimatch.defaults(evil)("A", "a");
+        else minimatch.defaults({ dot: true })("A", "a", evil);
+        console.log(JSON.stringify(minimatch("A", "a", mode === "defaults" ? {braceExpandMax:5} : {dot:true,braceExpandMax:5})));
+      `,
+        ],
+        { encoding: "utf8", timeout: 10000 },
+      );
+      expect(JSON.parse(output)).toBe(false);
+    }
+  });
+
+  it("keeps non-finite and null recursion limits separate in the cache", () => {
+    const output = execFileSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        `
+      import { minimatch } from "minimatch";
+      const filename = Array(205).fill("a").join("/") + "/end";
+      const pattern = Array(205).fill("**/a").join("/") + "/end";
+      minimatch(filename, pattern, {maxGlobstarRecursion:Infinity});
+      const before = minimatch(filename, pattern, {maxGlobstarRecursion:null});
+      const after = minimatch(filename, pattern, {maxGlobstarRecursion:null});
+      console.log(JSON.stringify({before, after}));
+    `,
+      ],
+      { encoding: "utf8", timeout: 10000 },
+    );
+    expect(JSON.parse(output)).toEqual({ before: false, after: false });
+  });
+
+  it("preserves absolute exclusions under brace and POSIX backslash roots", async () => {
+    const base = await mkdtemp(path.join(tmpdir(), "glob-ignore-"));
+    try {
+      for (const name of ["safe", "a{7,8}", "a\\b"]) {
+        const root = path.join(base, name);
+        await mkdir(path.join(root, "private"), { recursive: true });
+        await writeFile(path.join(root, "keep.txt"), "public");
+        await writeFile(path.join(root, "skip.log"), "private");
+        await writeFile(path.join(root, "private", "token.txt"), "private");
+        for (const windowsPathsNoEscape of [false, true]) {
+          const files = await glob("/**/*", {
+            cwd: root,
+            root,
+            ignore: ["/skip.log", "/private/**"],
+            windowsPathsNoEscape,
+            nodir: true,
+          });
+          expect(files.map((file) => path.basename(file))).toEqual([
+            "keep.txt",
+          ]);
+        }
+      }
+    } finally {
+      await rm(base, { recursive: true, force: true });
     }
   });
 

@@ -31,15 +31,20 @@ const repoRoot = path.resolve(__dirname, "..", "..");
  * Bump these when a new patched release ships.
  */
 const FLOORS = {
+  glob: {
+    min: "14.0.9",
+    reason:
+      "GHSA-hp5p-9wvv-f553, GHSA-c2rc-mfgr-7g6v (absolute ignore bypasses)",
+  },
   unzipper: {
     min: "0.12.4",
     reason:
       "GHSA-2756-j7rr-9464 (sibling-prefix Zip Slip arbitrary file write)",
   },
   seroval: {
-    min: "1.8.3",
+    min: "1.8.8",
     reason:
-      "AIKIDO-2026-434724, AIKIDO-2026-672022, 893376, 486770, 722541, 495499, 571319",
+      "GHSA-mc89-mjgg-27f6, GHSA-pvcv-37fw-hmv7, GHSA-q868-9w96-9j6p; prior seroval injection and denial-of-service advisories",
   },
   "seroval-plugins": {
     min: "1.7.8",
@@ -135,9 +140,9 @@ const FLOORS = {
     reason: "react-router open-redirect via // paths",
   },
   minimatch: {
-    min: "11.0.8",
+    min: "11.0.12",
     reason:
-      "GHSA-cf2h-pxjq-68xw (quadratic compilation), GHSA-c859-jr93-m5j4 (literal escaping), GHSA-hqmv-qgp3-jx75 (pattern cache exhaustion)",
+      "GHSA-2mvf-44v5-7m6v, GHSA-49wm-jrhm-7jr8 (matcher cache integrity); GHSA-cf2h-pxjq-68xw (quadratic compilation), GHSA-c859-jr93-m5j4 (literal escaping), GHSA-hqmv-qgp3-jx75 (pattern cache exhaustion)",
   },
   "brace-expansion": { min: "5.0.5", reason: "brace-expansion ReDoS" },
   picomatch: { min: "4.0.4", reason: "picomatch ReDoS" },
