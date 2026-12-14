@@ -1,8 +1,8 @@
 # Combined December 14 PR
 
 - [x] Assemble #193 package updates and #192 action pins on current main, retain compatible jest-dom 7.0.1 from #189, patch seroval/glob/minimatch, and preserve all 1,549 saved files.
-- [x] Verify focused security/export tests, lockfiles, action pins and inventory; 338 targeted tests, isolated preview build and typecheck pass.
-- [ ] Verify all required checks on the new combined PR's final commit before any merge or closure.
+- [x] Verify focused security/export tests, lockfiles, action pins and inventory; 338 targeted tests, isolated preview build and typecheck pass. Correct initial CI lockfile metadata drift using pinned Bun 1.3.14; repeated regeneration and frozen dry-run pass.
+- [ ] Verify all required checks on combined draft PR #194's final commit before any merge or closure.
 - [ ] fs-extra 11.3.6 update is blocked: latest unzipper 0.12.5 pins 11.3.1 exactly; retain the finding without bypassing the declaring range.
 - [x] Keep original PRs open and unmerged; no publishing or auto-merge.
 
