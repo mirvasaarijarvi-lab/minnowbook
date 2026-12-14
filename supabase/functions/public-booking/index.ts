@@ -1137,7 +1137,7 @@ export const handlePublicBookingRequest = async (
       );
       if (projected > capacity_total) {
         outcome = "soft_warning";
-        warning = `This date is near or above capacity (${projected}/${capacity_total} guests including your booking). Your request was accepted and is pending staff confirmation.`;
+        warning = "This date is in high demand. Your request was accepted and is pending staff confirmation.";
         reasons.push(
           `[CAPACITY_OVERFLOW] Projected total ${projected} exceeds capacity ${capacity_total} by ${projected - capacity_total}. Soft warning shown to guest — booking still allowed. (${idCtx})`,
         );
@@ -1678,40 +1678,9 @@ export const handlePublicBookingRequest = async (
     // `linked_group_id`, fetch every other non-cancelled row in that group
     // (scoped by tenant_id for isolation) so the API caller can render the
     // full bundle without a second round trip. Best-effort, never fatal.
-    let linked_siblings: Array<Record<string, unknown>> = [];
-    if (linked_group_id) {
-      try {
-        const { data: siblings, error: sibErr } = await adminClient
-          .from("reservations")
-          .select(
-            "id, linked_group_id, reservation_type, date, start_time, check_out_date, room_type, guests_count, status",
-          )
-          .eq("tenant_id", tenant_id)
-          .eq("linked_group_id", linked_group_id)
-          // Only echo siblings booked by the same guest, so a caller who
-          // guesses or reuses someone else's group id sees nothing.
-          .eq("guest_email", guest_email)
-          // "every OTHER sibling": never echo the row we just inserted.
-          .neq("id", insertedRes.id)
-          .neq("status", "cancelled")
-          // Only legs submitted in this same booking session (last 30 min),
-          // so a caller who knows another guest's email and group id cannot
-          // read that guest's earlier bookings.
-          .gte(
-            "created_at",
-            new Date(Date.now() - 30 * 60 * 1000).toISOString(),
-          );
-        if (sibErr) {
-          console.warn(
-            `[CROSS_BOOKING_SIBLINGS_FAILED] ${sibErr.message} (group=${linked_group_id})`,
-          );
-        } else {
-          linked_siblings = siblings ?? [];
-        }
-      } catch (sibCatch) {
-        console.warn("[CROSS_BOOKING_SIBLINGS_THREW]", sibCatch);
-      }
-    }
+    // Sibling legs are never echoed back: the caller-supplied group id and
+    // email cannot prove the caller is that guest, so details would leak.
+    const linked_siblings: Array<Record<string, unknown>> = [];
 
     return new Response(
       // `current_load` is never returned to the public caller: existing guest

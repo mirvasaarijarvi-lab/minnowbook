@@ -407,6 +407,13 @@
       "when": 1796376003788,
       "tag": "0057_kitchen_reads_require_reservation_view",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797232257701,
+      "tag": "0058_tighten_staff_permissions",
+      "breakpoints": true
     }
   ]
 }

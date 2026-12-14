@@ -440,6 +440,7 @@ const DiscountCodesPanel = () => {
                 <Input
                   type="number"
                   min={0}
+                  max={form.discount_type === "percentage" ? 99 : undefined}
                   value={form.discount_value}
                   onChange={(e) =>
                     setForm((f) => ({
