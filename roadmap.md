@@ -1,8 +1,8 @@
 # December 16 PR #196
 
 - [x] Resolve #196's four inventory conflicts by joining it with main 36eab2ff; still only lucide-react 1.90.0 across seven files. Not merged.
-- [x] "Reservation type limit trigger" failed on #196 because the local database port 54322 was already in use on the runner (passed on main minutes earlier). Rerun requested; the start step now uses the shared HostPort cleanup before the first start and each retry, lists port holders on failure, and is regression-tested.
-- [ ] Confirm the rerun and remaining #196 checks pass before any merge. Waits on GitHub.
+- [x] "Reservation type limit trigger" failed twice on #196 (first run and a plain rerun) because host port 54322 was already in use before any cleanup; identical tool versions passed on main minutes earlier. Likely an outbound connection holding the port as its source. All three local-stack workflows now reserve 54321 to 54328 from ephemeral use; the trigger workflow also uses the shared HostPort cleanup before the first start and lists port holders on failure. Regression-tested (5 tests). With the fix on #196 (commit 98113975) the check passes once; a single pass does not prove an intermittent fault is gone.
+- [ ] Confirm the remaining #196 checks pass before any merge; #196 is still a draft. Waits on GitHub and the owner.
 
 # December 16 audit failure
 
