@@ -155,6 +155,11 @@ const FLOORS = {
     reason:
       "GHSA-7fh5-64p2-3v2j (PostCSS line return parsing) / GHSA-qx2v-qp2m-jg93",
   },
+  semver: {
+    min: "5.7.3",
+    minByMajor: { 6: "6.3.2", 7: "7.8.6" },
+    reason: "GHSA-rfgr-cjwv-66j6 (range parsing ReDoS)",
+  },
   "react-router": {
     min: "6.30.1",
     reason: "GHSA-9jcx-v3wj-wh4m + GHSA-2j2x-hqr9-3h42 (open redirect)",
@@ -237,7 +242,9 @@ const lock = readOptionalJson("package-lock.json");
 const errors = [];
 const summary = [];
 
-for (const [name, { min, reason, denied }] of Object.entries(FLOORS)) {
+for (const [name, { min, minByMajor, reason, denied }] of Object.entries(
+  FLOORS,
+)) {
   // 1. Lockfile resolutions (this is what actually gets installed).
   const installs = findInstalledVersions(lock, name);
   // 1b. Bun lockfile (`bun.lock`) — this repo uses
@@ -259,9 +266,12 @@ for (const [name, { min, reason, denied }] of Object.entries(FLOORS)) {
     continue;
   }
   for (const { path: where, version } of installs) {
-    if (compareSemver(version, min) < 0) {
+    // A package installed in several majors has one patched release per
+    // major line, so a single minimum would let a newer major slip through.
+    const floor = minByMajor?.[parseInt(version, 10)] ?? min;
+    if (compareSemver(version, floor) < 0) {
       errors.push(
-        `${name}@${version} at ${where} is below the required floor ${min} (${reason})`,
+        `${name}@${version} at ${where} is below the required floor ${floor} (${reason})`,
       );
     }
     if (Array.isArray(denied) && denied.includes(version)) {

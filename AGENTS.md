@@ -56,3 +56,5 @@
 - Guest portal booking tokens are minted only by service-role server code; members have no INSERT on booking_tokens, because a chosen token lets its holder cancel as the guest.
 - Subscription refreshes re-retrieve the subscription from Stripe by id and require business linkage before saving a tier, because the plan must come only from Stripe's authoritative record.
 - Members may only revoke guest booking links (column grant on is_revoked plus revoke-only trigger), because retargeting a link lets its holder cancel another booking as the guest.
+- Security floors for packages installed in several majors use `minByMajor`, because each major line has its own patched release and one minimum would pass an unpatched newer major.
+- Remove dependency-audit allowlist entries once their package is no longer installed instead of extending the date, because unused waivers only produce expiry warnings.
