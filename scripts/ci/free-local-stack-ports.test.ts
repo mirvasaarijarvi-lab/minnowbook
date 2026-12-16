@@ -34,9 +34,13 @@ esac
 `,
     { mode: 0o755 },
   );
-  writeFileSync(join(directory, "sudo"), "#!/usr/bin/env bash\nexit 0\n", {
-    mode: 0o755,
-  });
+  writeFileSync(
+    join(directory, "sudo"),
+    '#!/usr/bin/env bash\necho "$*" >> "$SUDO_CALLS"\nexit 0\n',
+    { mode: 0o755 },
+  );
+  const sudoCalls = join(directory, "sudo-calls");
+  writeFileSync(sudoCalls, "");
   const result = spawnSync(
     "bash",
     [resolve("scripts/ci/free-local-stack-ports.sh")],
@@ -46,11 +50,16 @@ esac
         ...process.env,
         PATH: `${directory}:${process.env.PATH}`,
         CALLS: calls,
+        SUDO_CALLS: sudoCalls,
         FAIL_REMOVAL: failRemoval ? "1" : "0",
       },
     },
   );
-  return { ...result, removed: readFileSync(calls, "utf8").trim().split("\n") };
+  return {
+    ...result,
+    removed: readFileSync(calls, "utf8").trim().split("\n"),
+    sudo: readFileSync(sudoCalls, "utf8"),
+  };
 }
 
 describe("local stack host-port cleanup", () => {
@@ -58,6 +67,12 @@ describe("local stack host-port cleanup", () => {
     const result = run();
     expect(result.status).toBe(0);
     expect(result.removed).toEqual(["database", "stopped"]);
+  });
+
+  it("reserves the stack ports so outbound connections cannot take them", () => {
+    expect(run().sudo).toContain(
+      "sysctl -w net.ipv4.ip_local_reserved_ports=54321-54328",
+    );
   });
 
   it("fails when a conflicting container cannot be removed", () => {

@@ -190,7 +190,9 @@ jobs:
           # shows its cause instead of only "address already in use".
           show_port_holders() {
             echo "::group::Listeners on local stack ports"
-            sudo ss -ltnp 2>/dev/null | grep -E ':5432[1-8]\b' || echo "(none)"
+            # All sockets, not only listeners: an outbound connection using
+            # the port as its source blocks the bind just the same.
+            sudo ss -tanp 2>/dev/null | grep -E ':5432[1-8]\b' || echo "(none)"
             docker ps -a --format '{{.Names}}\t{{.Status}}\t{{.Ports}}' || true
             echo "::endgroup::"
           }

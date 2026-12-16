@@ -5,6 +5,13 @@
 # the step log is uploaded.
 set -euo pipefail
 
+# The stack's host ports sit inside Linux's ephemeral range (32768-60999), so
+# an outbound connection, such as an image pull, can be handed 54322 as its
+# source port and block the database from binding it for as long as that
+# connection stays open. Reserve the range before anything pulls images.
+sudo sysctl -w net.ipv4.ip_local_reserved_ports=54321-54328 >/dev/null ||
+  echo "::warning::Could not reserve local-stack ports from ephemeral use"
+
 mapfile -t containers < <(docker ps -aq)
 for container in "${containers[@]}"; do
   bindings=$(docker inspect --format '{{json .HostConfig.PortBindings}}' "$container")
