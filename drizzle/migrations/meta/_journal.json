@@ -414,6 +414,13 @@
       "when": 1797232257701,
       "tag": "0058_tighten_staff_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797430461002,
+      "tag": "0059_kitchen_price_guard_and_email_log_hash",
+      "breakpoints": true
     }
   ]
 }

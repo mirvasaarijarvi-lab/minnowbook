@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { test, expect } from "./fixtures/ephemeral-tenant";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./fixtures/test-tenant";
 import {
@@ -214,7 +215,12 @@ test.describe("Repeated identical booking submissions", () => {
     const { data: emailRows } = await admin
       .from("email_send_log")
       .select("message_id, template_name, recipient_email")
-      .eq("recipient_email", guestEmail);
+      .eq(
+        "recipient_hash",
+        createHash("sha256")
+          .update(guestEmail.trim().toLowerCase())
+          .digest("hex"),
+      );
     const ackIds = (emailRows ?? [])
       .map((e) => String(e.message_id ?? ""))
       .filter((id) => id.startsWith("ack-"));
