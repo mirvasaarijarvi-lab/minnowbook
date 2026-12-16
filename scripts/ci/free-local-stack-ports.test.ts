@@ -65,4 +65,23 @@ describe("local stack host-port cleanup", () => {
     expect(result.status).toBe(1);
     expect(result.removed).toEqual(["database"]);
   });
+
+  it.each([
+    ".github/workflows/cross-tenant-rls-local.yml",
+    ".github/workflows/tier-trigger-tests.yml",
+  ])(
+    "%s frees host ports before the first start and survives failed attempts",
+    (workflow) => {
+      const text = readFileSync(resolve(workflow), "utf8");
+      const step = text.slice(
+        text.indexOf("- name: Start local Supabase stack"),
+      );
+      const cleanup = step.indexOf("bash scripts/ci/free-local-stack-ports.sh");
+      const firstStart = step.search(/^\s*(if |until )?supabase start /m);
+      expect(cleanup).toBeGreaterThan(-1);
+      expect(firstStart).toBeGreaterThan(cleanup);
+      expect(step.slice(0, firstStart)).toContain("set +e");
+      expect(step.slice(0, firstStart)).not.toMatch(/^\s*fuser /m);
+    },
+  );
 });

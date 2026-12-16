@@ -1,3 +1,9 @@
+# December 16 PR #196
+
+- [x] Resolve #196's four inventory conflicts by joining it with main 36eab2ff; still only lucide-react 1.90.0 across seven files. Not merged.
+- [x] "Reservation type limit trigger" failed on #196 because the local database port 54322 was already in use on the runner (passed on main minutes earlier). Rerun requested; the start step now uses the shared HostPort cleanup before the first start and each retry, lists port holders on failure, and is regression-tested.
+- [ ] Confirm the rerun and remaining #196 checks pass before any merge. Waits on GitHub.
+
 # December 16 audit failure
 
 - [x] Fix scheduled dependency audit #1849: semver range-parsing ReDoS (GHSA-rfgr-cjwv-66j6). Both lockfiles resolve 6.3.2 and 7.8.6 within existing ranges, a per-major security floor is enforced, inventories refreshed. Remove seven expired react-router/postcss waivers that matched nothing installed. Local run of the same gate: 0 blocking, 0 waived, 0 expired. Fresh GitHub run unverified; nothing published or merged.
