@@ -60,6 +60,3 @@
 - Security floors for packages installed in several majors use `minByMajor`, because each major line has its own patched release and one minimum would pass an unpatched newer major.
 - Remove dependency-audit allowlist entries once their package is no longer installed instead of extending the date, because unused waivers only produce expiry warnings.
 - Kitchen menu writes and non-menu order prices require `settings.manage` (RLS plus the guard_kitchen_order_price trigger), because prices feed order totals and must not depend on hidden UI controls.
-- Guest contact details never go into diagnostic logs: booking_validation_log stores no guest name or email, and email_send_log stores a masked address plus `recipient_hash` for lookups, because logs outlive the booking and reach wider audiences.
-- Public booking replies carry no capacity or demand signal; over-capacity is recorded for staff only, because any signal lets strangers probe a business's load.
-- Edge functions that change a booking check `has_permission(..., 'reservations.edit', ...)` on top of approved membership, because role names alone ignore per-role permission changes.
