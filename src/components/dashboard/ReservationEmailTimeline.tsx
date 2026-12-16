@@ -42,12 +42,20 @@ const ReservationEmailTimeline = ({ reservation }: Props) => {
     queryKey: ["reservation-email-log", tenantId, reservation.id, email],
     enabled: !!tenantId && !!email,
     queryFn: async () => {
+      // The log stores a one-way fingerprint instead of the address.
+      const digest = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(email!.trim()),
+      );
+      const hash = Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
       const { data, error } = await supabase
         .from("email_send_log")
         .select(
           "id, message_id, template_name, status, error_message, created_at",
         )
-        .eq("recipient_email", email!)
+        .eq("recipient_hash", hash)
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) throw error;

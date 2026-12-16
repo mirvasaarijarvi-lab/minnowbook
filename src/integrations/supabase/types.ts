@@ -853,6 +853,7 @@ export type Database = {
           message_id: string | null
           metadata: Json | null
           recipient_email: string
+          recipient_hash: string | null
           status: string
           template_name: string
           tenant_id: string | null
@@ -865,6 +866,7 @@ export type Database = {
           message_id?: string | null
           metadata?: Json | null
           recipient_email: string
+          recipient_hash?: string | null
           status: string
           template_name: string
           tenant_id?: string | null
@@ -876,6 +878,7 @@ export type Database = {
           message_id?: string | null
           metadata?: Json | null
           recipient_email?: string
+          recipient_hash?: string | null
           status?: string
           template_name?: string
           tenant_id?: string | null

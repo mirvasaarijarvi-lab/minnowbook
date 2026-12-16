@@ -56,6 +56,7 @@ import {
 import { toast } from "sonner";
 import DashboardTooltip from "./DashboardTooltip";
 import { cn } from "@/lib/utils";
+import { usePermissions } from "@/hooks/usePermissions";
 import KitchenMenuManager, { type MenuItem } from "./KitchenMenuManager";
 import {
   Command,
@@ -129,6 +130,10 @@ import {
 const KitchenOrdersPanel = () => {
   const t = useT();
   const { tenantId } = useTenant();
+  const { can } = usePermissions();
+  // Prices and the menu belong to people who manage business settings; the
+  // database enforces the same rule.
+  const canManagePrices = can("settings.manage");
   const { selectedSiteId } = useSiteContext();
   const queryClient = useQueryClient();
   const dateLocale = useDateLocale();
@@ -439,15 +444,17 @@ const KitchenOrdersPanel = () => {
           >
             {t("kitchen.today")}
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setMenuManagerOpen(true)}
-            className="gap-1.5"
-          >
-            <BookOpen className="h-4 w-4" />
-            {t("kitchen.menu.manage")}
-          </Button>
+          {canManagePrices && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setMenuManagerOpen(true)}
+              className="gap-1.5"
+            >
+              <BookOpen className="h-4 w-4" />
+              {t("kitchen.menu.manage")}
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
@@ -575,6 +582,7 @@ const KitchenOrdersPanel = () => {
                               updateOrder.mutate({ id: item.id, patch })
                             }
                             onDelete={() => setPendingDelete(item.id)}
+                            canEditPrice={canManagePrices}
                             t={t}
                           />
                         ))}
@@ -676,7 +684,7 @@ const KitchenOrdersPanel = () => {
       </AlertDialog>
 
       <KitchenMenuManager
-        open={menuManagerOpen}
+        open={menuManagerOpen && canManagePrices}
         onOpenChange={setMenuManagerOpen}
       />
     </div>
@@ -835,10 +843,17 @@ interface RowProps {
   item: KitchenOrder;
   onChange: (patch: Partial<KitchenOrder>) => void;
   onDelete: () => void;
+  canEditPrice: boolean;
   t: (key: any) => string;
 }
 
-const KitchenOrderRow = ({ item, onChange, onDelete, t }: RowProps) => {
+const KitchenOrderRow = ({
+  item,
+  onChange,
+  onDelete,
+  canEditPrice,
+  t,
+}: RowProps) => {
   const [local, setLocal] = useState(item);
   const CategoryIcon = CATEGORY_ICON[local.category];
   const StatusIcon = STATUS_ICON[local.status];
@@ -944,6 +959,7 @@ const KitchenOrderRow = ({ item, onChange, onDelete, t }: RowProps) => {
           aria-label={t("kitchen.unitPrice")}
           value={local.unit_price_eur ?? ""}
           placeholder="€"
+          disabled={!canEditPrice}
           onChange={(e) =>
             setLocal({
               ...local,

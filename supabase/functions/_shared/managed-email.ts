@@ -40,12 +40,30 @@ function htmlToText(html: string): string {
     .trim();
 }
 
+/** "m***@example.com": enough to recognise a delivery, not to contact anyone. */
+export function maskEmail(address: string): string {
+  const value = String(address ?? "").trim().toLowerCase();
+  const at = value.lastIndexOf("@");
+  if (at < 1) return "***";
+  return `${value.slice(0, 1)}***${value.slice(at)}`;
+}
+
+/** One-way fingerprint used to find a booking's deliveries in the log. */
+export async function emailHash(address: string): Promise<string> {
+  const bytes = new TextEncoder().encode(String(address ?? "").trim().toLowerCase());
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 // deno-lint-ignore no-explicit-any
 async function logOutcome(admin: any, email: ManagedEmail, status: string, errorMessage?: string) {
   const { error } = await admin.from("email_send_log").insert({
     message_id: email.message_id ?? null,
     template_name: email.label,
-    recipient_email: email.to,
+    // The log never keeps a guest's address in readable form.
+    recipient_email: maskEmail(email.to),
+    recipient_hash: await emailHash(email.to),
     status,
     ...(errorMessage ? { error_message: errorMessage.slice(0, 1000) } : {}),
     tenant_id: email.tenant_id ?? null,

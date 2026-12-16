@@ -59,3 +59,4 @@
 - Members may only revoke guest booking links (column grant on is_revoked plus revoke-only trigger), because retargeting a link lets its holder cancel another booking as the guest.
 - Security floors for packages installed in several majors use `minByMajor`, because each major line has its own patched release and one minimum would pass an unpatched newer major.
 - Remove dependency-audit allowlist entries once their package is no longer installed instead of extending the date, because unused waivers only produce expiry warnings.
+- Kitchen menu writes and non-menu order prices require `settings.manage` (RLS plus the guard_kitchen_order_price trigger), because prices feed order totals and must not depend on hidden UI controls.

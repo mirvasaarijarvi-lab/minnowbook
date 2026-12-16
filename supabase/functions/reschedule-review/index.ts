@@ -131,8 +131,21 @@ export async function handleRescheduleReviewRequest(req: Request): Promise<Respo
         .eq("user_id", userId)
         .eq("tenant_id", request.tenant_id)
         .maybeSingle();
-      authorized = !!membership && membership.is_approved !== false &&
+      authorized = !!membership && membership.is_approved === true &&
         allowedRoles.includes(String(membership.role));
+      // Moving a booking needs the same right as editing it by hand, so a
+      // role whose booking-edit access was removed cannot approve requests.
+      if (authorized) {
+        const { data: canEdit, error: permErr } = await adminClient.rpc(
+          "has_permission",
+          {
+            p_user_id: userId,
+            p_permission: "reservations.edit",
+            p_tenant_id: request.tenant_id,
+          },
+        );
+        authorized = !permErr && canEdit === true;
+      }
     }
     if (!request || !authorized) return json({ error: "Request not found" }, 404);
     if (request.status !== "pending") return json({ error: "This request has already been reviewed." }, 409);

@@ -215,7 +215,13 @@ async function logValidation(
   },
 ) {
   try {
-    await adminClient.from("booking_validation_log").insert(row);
+    // Guest contact details never go into the diagnostic log: the booking
+    // itself is the only place they are kept.
+    await adminClient.from("booking_validation_log").insert({
+      ...row,
+      guest_name: null,
+      guest_email: null,
+    });
   } catch (e) {
     console.error("Failed to write booking_validation_log:", e);
   }
@@ -752,14 +758,6 @@ export const handlePublicBookingRequest = async (
         .select("id, linked_group_id, guests_count")
         .eq("id", reservationId)
         .maybeSingle();
-      const { capacity_total: capTotal, current_load: capLoad } =
-        await computeCapacity(
-          adminClient,
-          tenant_id,
-          reservation_type,
-          date,
-          validateUuid(body.site_id, "site_id", false),
-        );
       return new Response(
         JSON.stringify({
           success: true,
@@ -774,7 +772,7 @@ export const handlePublicBookingRequest = async (
           linked_siblings: [],
           capacity: {
             current_load: null,
-            capacity_total: capTotal,
+            capacity_total: null,
             requested: guests_count ?? estimated_guests ?? 0,
           },
         }),
@@ -913,14 +911,6 @@ export const handlePublicBookingRequest = async (
         console.log(
           `[public-booking] duplicate request ignored; returning reservation ${existing.id}`,
         );
-        const { capacity_total: dupCapacity, current_load: dupLoad } =
-          await computeCapacity(
-            adminClient,
-            tenant_id,
-            reservation_type,
-            date,
-            validateUuid(body.site_id, "site_id", false),
-          );
         // Never echo the existing booking's references: the caller has not
         // proved they own it, so only a generic "already received" answer
         // is returned.
@@ -934,7 +924,7 @@ export const handlePublicBookingRequest = async (
             linked_siblings: [],
             capacity: {
               current_load: null,
-              capacity_total: dupCapacity,
+              capacity_total: null,
               requested: guests_count ?? estimated_guests ?? 0,
             },
           }),
@@ -1121,14 +1111,15 @@ export const handlePublicBookingRequest = async (
     );
     const reasons: string[] = [];
     let outcome: "accepted" | "soft_warning" = "accepted";
-    let warning: string | null = null;
+    // The public reply never says whether the date is over capacity: that
+    // would let strangers probe how busy a business is. Staff see it in the log.
+    const warning: string | null = null;
     const idCtx = [
       `tenant=${tenant_id.slice(0, 8)}`,
       `site=${site_id ? site_id.slice(0, 8) : "none"}`,
       `type=${reservation_type}`,
       `date=${date}`,
       `time=${start_time ?? "n/a"}`,
-      `guest="${guest_name}" <${guest_email}>`,
     ].join(", ");
     if (capacity_total > 0 && requestedGuests > 0) {
       const projected = current_load + requestedGuests;
@@ -1137,9 +1128,8 @@ export const handlePublicBookingRequest = async (
       );
       if (projected > capacity_total) {
         outcome = "soft_warning";
-        warning = "This date is in high demand. Your request was accepted and is pending staff confirmation.";
         reasons.push(
-          `[CAPACITY_OVERFLOW] Projected total ${projected} exceeds capacity ${capacity_total} by ${projected - capacity_total}. Soft warning shown to guest — booking still allowed. (${idCtx})`,
+          `[CAPACITY_OVERFLOW] Projected total ${projected} exceeds capacity ${capacity_total} by ${projected - capacity_total}. Flagged for staff only, booking still allowed. (${idCtx})`,
         );
       } else {
         reasons.push(
@@ -1525,13 +1515,20 @@ export const handlePublicBookingRequest = async (
         .eq("tenant_id", tenant_id)
         .maybeSingle();
 
+      // The business name is typed by the business, so markup characters are
+      // dropped before it reaches the subject, sender or email body.
       const businessName =
-        settings?.business_name || tenant.name || "Mimmobook";
+        String(settings?.business_name || tenant.name || "")
+          .replace(/[\r\n<>"]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120) ||
+        "Mimmobook";
       const lang = body.language || settings?.default_language || "en";
       // Only MimmoBook's own hosts may appear in guest email links.
       const findBookingUrl = `${typeof body.origin === "string" && /^https:\/\/([a-z0-9-]+\.)*mimmobook\.com$/i.test(body.origin) ? body.origin : "https://mimmobook.com"}/find-booking`;
       const logoUrl =
-        settings?.logo_url ||
+        (typeof settings?.logo_url === "string" &&
+            /^https:\/\/[^\s"'<>]+$/.test(settings.logo_url)
+          ? settings.logo_url
+          : null) ||
         "https://lsgznskkxadplwnxplhd.supabase.co/storage/v1/object/public/tenant-assets/email-assets%2Flogo-color.png";
 
       const ackTranslations: Record<
@@ -1614,7 +1611,7 @@ export const handlePublicBookingRequest = async (
     <tr><td align="center">
       <table width="480" cellpadding="0" cellspacing="0">
         <tr><td style="text-align:center;padding:32px 32px 24px">
-          <img src="${logoUrl}" alt="${businessName}" style="height:48px;width:auto;margin-bottom:24px">
+          <img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(businessName)}" style="height:48px;width:auto;margin-bottom:24px">
         </td></tr>
         <tr><td style="padding:0 32px 32px">
           <div style="text-align:center;margin-bottom:24px">
@@ -1628,10 +1625,10 @@ export const handlePublicBookingRequest = async (
           </table>
           <p style="color:#63516E;font-size:14px;font-family:'Inter',Arial,sans-serif;line-height:1.6">${tr.footer}</p>
           <p style="color:#63516E;font-size:14px;font-family:'Inter',Arial,sans-serif;line-height:1.6">${tr.manage} <a href="${findBookingUrl}" style="color:#3F1F5C;font-weight:600">${tr.manageLink}</a></p>
-          <p style="color:#1E1519;font-size:15px;font-family:'Inter',Arial,sans-serif;line-height:1.6;margin-top:24px">${tr.regards}<br><strong>${businessName}</strong></p>
+          <p style="color:#1E1519;font-size:15px;font-family:'Inter',Arial,sans-serif;line-height:1.6;margin-top:24px">${tr.regards}<br><strong>${escapeHtml(businessName)}</strong></p>
         </td></tr>
         <tr><td style="padding:24px 32px;text-align:center;font-size:12px;color:#999;border-top:1px solid #e8e0d8;font-family:'Inter',Arial,sans-serif">
-          <p style="margin:4px 0;font-weight:600;color:#63516E">${businessName}</p>
+          <p style="margin:4px 0;font-weight:600;color:#63516E">${escapeHtml(businessName)}</p>
         </td></tr>
       </table>
     </td></tr>
@@ -1696,7 +1693,7 @@ export const handlePublicBookingRequest = async (
         linked_siblings,
         capacity: {
           current_load: null,
-          capacity_total,
+          capacity_total: null,
           requested: requestedGuests,
         },
       }),
