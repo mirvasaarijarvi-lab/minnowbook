@@ -189,6 +189,11 @@ jobs:
 
           PORTS="54321 54322 54323 54324 54327 54328"
 
+          # These ports sit in Linux's ephemeral range, so an outbound
+          # connection (an image pull) can take 54322 as its source port and
+          # block the database bind. Reserve them before anything pulls.
+          sudo sysctl -w net.ipv4.ip_local_reserved_ports=54321-54328 >/dev/null 2>&1 || true
+
           if ! command -v lsof >/dev/null 2>&1; then
             echo "lsof not installed, installing..."
             sudo apt-get install -y --no-install-recommends lsof 2>&1 || true
