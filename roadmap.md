@@ -1,3 +1,7 @@
+# December 16 audit failure
+
+- [x] Fix scheduled dependency audit #1849: semver range-parsing ReDoS (GHSA-rfgr-cjwv-66j6). Both lockfiles resolve 6.3.2 and 7.8.6 within existing ranges, a per-major security floor is enforced, inventories refreshed. Remove seven expired react-router/postcss waivers that matched nothing installed. Local run of the same gate: 0 blocking, 0 waived, 0 expired. Fresh GitHub run unverified; nothing published or merged.
+
 # Combined December 14 PR
 
 - [x] Assemble #193 package updates and #192 action pins on current main, retain compatible jest-dom 7.0.1 from #189, patch seroval/glob/minimatch, and preserve all 1,549 saved files.
