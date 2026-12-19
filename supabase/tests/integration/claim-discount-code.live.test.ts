@@ -20,7 +20,8 @@ import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 
 const SUPABASE_URL = process.env.SUPABASE_URL ?? "http://127.0.0.1:54321";
-const SERVICE_ROLE_KEY = process.env.SERVICE_ROLE_KEY;
+const SERVICE_ROLE_KEY =
+  process.env.SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
 const skip = !SERVICE_ROLE_KEY;
 
 const CONCURRENCY = 20;
@@ -68,7 +69,7 @@ describe.skipIf(skip)("LIVE: claim_discount_code concurrent race", () => {
     const { error: de } = await admin.from("discount_codes").insert({
       tenant_id: tenantId,
       code,
-      discount_type: "percent",
+      discount_type: "percentage",
       discount_value: 10,
       is_active: true,
       max_uses: 1,

@@ -14,7 +14,9 @@ type Workflow = {
     {
       name?: string;
       needs?: string | string[];
-      strategy?: { matrix?: { include?: Array<{ label?: string; command?: string }> } };
+      strategy?: {
+        matrix?: { include?: Array<{ label?: string; command?: string }> };
+      };
       steps?: Array<{ name?: string; run?: string }>;
     }
   >;
@@ -25,9 +27,9 @@ const workflowName = (file: string) =>
 
 describe("PR 1 workflow consolidation", () => {
   it("removes the standalone live-cap workflow and keeps the trigger filename", () => {
-    expect(existsSync(".github/workflows/reservation-type-limit-live.yml")).toBe(
-      false,
-    );
+    expect(
+      existsSync(".github/workflows/reservation-type-limit-live.yml"),
+    ).toBe(false);
     expect(existsSync(".github/workflows/tier-trigger-tests.yml")).toBe(true);
   });
 
@@ -64,7 +66,8 @@ describe("PR 1 workflow consolidation", () => {
     const workflow = load(
       read(".github/workflows/cross-tenant-rls-local.yml"),
     ) as Workflow;
-    const include = workflow.jobs?.["rls-local"]?.strategy?.matrix?.include ?? [];
+    const include =
+      workflow.jobs?.["rls-local"]?.strategy?.matrix?.include ?? [];
     expect(include.map((leg) => leg.label)).toEqual(["core", "storage"]);
     expect(include.map((leg) => leg.command)).toEqual([
       "test:rls-report:core",
