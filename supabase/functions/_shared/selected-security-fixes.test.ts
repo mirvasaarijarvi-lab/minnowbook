@@ -3,8 +3,8 @@ import "./test-rate-limit-stub.ts";
 //   1. guest-booking-portal "lookup" matches the typed email exactly: LIKE
 //      wildcards (% _ \) are escaped, so one lookup can never reach other
 //      guests' bookings.
-//   2. public-booking retry de-duplication answers "already received" without
-//      echoing the existing booking's references.
+//   2. public-booking retry de-duplication reply looks identical to a new booking,
+//      with no duplicate flag and a placeholder id instead of existing booking references.
 //   3. reschedule-review keeps the staff note internal and never puts it in
 //      the guest email.
 import { handleGuestBookingPortalRequest } from "../guest-booking-portal/index.ts";
@@ -127,9 +127,8 @@ Deno.test("public-booking: duplicate reply never echoes the existing booking", a
   const block = src.slice(start, src.indexOf("return new Response(", start) + 1200);
   const reply = block.slice(block.indexOf("return new Response("));
   const payload = reply.slice(0, reply.indexOf("}),") + 3);
-  assert(/duplicate:\s*true/.test(payload), "duplicate flag missing");
-  assert(/reservation:\s*null/.test(payload), "reservation must be null in the duplicate reply");
-  assert(/linked_group_id:\s*null/.test(payload), "linked_group_id must be null");
+  assert(!/\bduplicate\s*:/.test(payload), "duplicate flag must not reveal an existing booking");
+  assert(/crypto\.randomUUID\(\)/.test(payload), "reservation id must use a fresh placeholder UUID");
   assert(/linked_siblings:\s*\[\]/.test(payload), "linked_siblings must be empty");
   assert(!/existing\.(id|linked_group_id)/.test(payload), "existing booking reference leaked");
 });
