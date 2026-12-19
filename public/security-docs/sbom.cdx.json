@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:c565e814-fdf2-5944-911b-dd210000a3c0",
+  "serialNumber": "urn:uuid:475ef2d1-d511-5bb3-877f-9dfb2b15c167",
   "version": 1,
   "metadata": {
     "tools": [
@@ -20,7 +20,7 @@
       "properties": [
         {
           "name": "dependencies:sha256",
-          "value": "a24dff2ae524d4e2c70416907255965aef548cf44e66c77a4ac3f83bc85a074c"
+          "value": "36c06cd6699116040981617fc98c59f8f0342a0043b99a2617b09fc0673cace7"
         }
       ]
     }
@@ -59,27 +59,27 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@lovable.dev%2Fvite-plugin-dev-server-bridge@1.3.3",
+      "bom-ref": "pkg:npm/@lovable.dev%2Fvite-plugin-dev-server-bridge@1.3.4",
       "type": "library",
       "name": "@lovable.dev/vite-plugin-dev-server-bridge",
-      "version": "1.3.3",
-      "purl": "pkg:npm/@lovable.dev%2Fvite-plugin-dev-server-bridge@1.3.3",
+      "version": "1.3.4",
+      "purl": "pkg:npm/@lovable.dev%2Fvite-plugin-dev-server-bridge@1.3.4",
       "scope": "optional"
     },
     {
-      "bom-ref": "pkg:npm/@lovable.dev%2Fvite-plugin-hmr-gate@1.8.3",
+      "bom-ref": "pkg:npm/@lovable.dev%2Fvite-plugin-hmr-gate@1.8.4",
       "type": "library",
       "name": "@lovable.dev/vite-plugin-hmr-gate",
-      "version": "1.8.3",
-      "purl": "pkg:npm/@lovable.dev%2Fvite-plugin-hmr-gate@1.8.3",
+      "version": "1.8.4",
+      "purl": "pkg:npm/@lovable.dev%2Fvite-plugin-hmr-gate@1.8.4",
       "scope": "optional"
     },
     {
-      "bom-ref": "pkg:npm/@lovable.dev%2Fvite-tanstack-config@2.30.1",
+      "bom-ref": "pkg:npm/@lovable.dev%2Fvite-tanstack-config@2.32.0",
       "type": "library",
       "name": "@lovable.dev/vite-tanstack-config",
-      "version": "2.30.1",
-      "purl": "pkg:npm/@lovable.dev%2Fvite-tanstack-config@2.30.1",
+      "version": "2.32.0",
+      "purl": "pkg:npm/@lovable.dev%2Fvite-tanstack-config@2.32.0",
       "scope": "optional"
     },
     {
@@ -91,227 +91,227 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@playwright%2Ftest@1.66.0",
+      "bom-ref": "pkg:npm/@playwright%2Ftest@1.66.1",
       "type": "library",
       "name": "@playwright/test",
-      "version": "1.66.0",
-      "purl": "pkg:npm/@playwright%2Ftest@1.66.0",
+      "version": "1.66.1",
+      "purl": "pkg:npm/@playwright%2Ftest@1.66.1",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-accordion@1.3.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-accordion@1.3.6",
       "type": "library",
       "name": "@radix-ui/react-accordion",
-      "version": "1.3.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-accordion@1.3.4",
+      "version": "1.3.6",
+      "purl": "pkg:npm/@radix-ui%2Freact-accordion@1.3.6",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-alert-dialog@1.2.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-alert-dialog@1.2.6",
       "type": "library",
       "name": "@radix-ui/react-alert-dialog",
-      "version": "1.2.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-alert-dialog@1.2.4",
+      "version": "1.2.6",
+      "purl": "pkg:npm/@radix-ui%2Freact-alert-dialog@1.2.6",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-aspect-ratio@1.2.3",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-aspect-ratio@1.2.4",
       "type": "library",
       "name": "@radix-ui/react-aspect-ratio",
-      "version": "1.2.3",
-      "purl": "pkg:npm/@radix-ui%2Freact-aspect-ratio@1.2.3",
+      "version": "1.2.4",
+      "purl": "pkg:npm/@radix-ui%2Freact-aspect-ratio@1.2.4",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-avatar@1.3.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-avatar@1.3.5",
       "type": "library",
       "name": "@radix-ui/react-avatar",
-      "version": "1.3.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-avatar@1.3.4",
+      "version": "1.3.5",
+      "purl": "pkg:npm/@radix-ui%2Freact-avatar@1.3.5",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-checkbox@1.4.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-checkbox@1.4.6",
       "type": "library",
       "name": "@radix-ui/react-checkbox",
-      "version": "1.4.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-checkbox@1.4.4",
+      "version": "1.4.6",
+      "purl": "pkg:npm/@radix-ui%2Freact-checkbox@1.4.6",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-collapsible@1.2.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-collapsible@1.2.6",
       "type": "library",
       "name": "@radix-ui/react-collapsible",
-      "version": "1.2.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-collapsible@1.2.4",
+      "version": "1.2.6",
+      "purl": "pkg:npm/@radix-ui%2Freact-collapsible@1.2.6",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-context-menu@2.4.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-context-menu@2.5.1",
       "type": "library",
       "name": "@radix-ui/react-context-menu",
-      "version": "2.4.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-context-menu@2.4.4",
+      "version": "2.5.1",
+      "purl": "pkg:npm/@radix-ui%2Freact-context-menu@2.5.1",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-dialog@1.3.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-dialog@1.3.6",
       "type": "library",
       "name": "@radix-ui/react-dialog",
-      "version": "1.3.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-dialog@1.3.4",
+      "version": "1.3.6",
+      "purl": "pkg:npm/@radix-ui%2Freact-dialog@1.3.6",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-dropdown-menu@2.2.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-dropdown-menu@2.3.1",
       "type": "library",
       "name": "@radix-ui/react-dropdown-menu",
-      "version": "2.2.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-dropdown-menu@2.2.4",
+      "version": "2.3.1",
+      "purl": "pkg:npm/@radix-ui%2Freact-dropdown-menu@2.3.1",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-hover-card@1.2.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-hover-card@1.3.1",
       "type": "library",
       "name": "@radix-ui/react-hover-card",
-      "version": "1.2.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-hover-card@1.2.4",
+      "version": "1.3.1",
+      "purl": "pkg:npm/@radix-ui%2Freact-hover-card@1.3.1",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-label@2.1.20",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-label@2.1.21",
       "type": "library",
       "name": "@radix-ui/react-label",
-      "version": "2.1.20",
-      "purl": "pkg:npm/@radix-ui%2Freact-label@2.1.20",
+      "version": "2.1.21",
+      "purl": "pkg:npm/@radix-ui%2Freact-label@2.1.21",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-menubar@1.2.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-menubar@1.3.1",
       "type": "library",
       "name": "@radix-ui/react-menubar",
-      "version": "1.2.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-menubar@1.2.4",
+      "version": "1.3.1",
+      "purl": "pkg:npm/@radix-ui%2Freact-menubar@1.3.1",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-navigation-menu@1.4.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-navigation-menu@1.4.6",
       "type": "library",
       "name": "@radix-ui/react-navigation-menu",
-      "version": "1.4.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-navigation-menu@1.4.4",
+      "version": "1.4.6",
+      "purl": "pkg:npm/@radix-ui%2Freact-navigation-menu@1.4.6",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-popover@1.3.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-popover@1.4.1",
       "type": "library",
       "name": "@radix-ui/react-popover",
-      "version": "1.3.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-popover@1.3.4",
+      "version": "1.4.1",
+      "purl": "pkg:npm/@radix-ui%2Freact-popover@1.4.1",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-progress@1.2.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-progress@1.2.5",
       "type": "library",
       "name": "@radix-ui/react-progress",
-      "version": "1.2.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-progress@1.2.4",
+      "version": "1.2.5",
+      "purl": "pkg:npm/@radix-ui%2Freact-progress@1.2.5",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-radio-group@1.5.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-radio-group@1.5.6",
       "type": "library",
       "name": "@radix-ui/react-radio-group",
-      "version": "1.5.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-radio-group@1.5.4",
+      "version": "1.5.6",
+      "purl": "pkg:npm/@radix-ui%2Freact-radio-group@1.5.6",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-scroll-area@1.4.3",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-scroll-area@1.4.5",
       "type": "library",
       "name": "@radix-ui/react-scroll-area",
-      "version": "1.4.3",
-      "purl": "pkg:npm/@radix-ui%2Freact-scroll-area@1.4.3",
+      "version": "1.4.5",
+      "purl": "pkg:npm/@radix-ui%2Freact-scroll-area@1.4.5",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-select@2.4.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-select@2.5.1",
       "type": "library",
       "name": "@radix-ui/react-select",
-      "version": "2.4.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-select@2.4.4",
+      "version": "2.5.1",
+      "purl": "pkg:npm/@radix-ui%2Freact-select@2.5.1",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-separator@1.2.3",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-separator@1.2.4",
       "type": "library",
       "name": "@radix-ui/react-separator",
-      "version": "1.2.3",
-      "purl": "pkg:npm/@radix-ui%2Freact-separator@1.2.3",
+      "version": "1.2.4",
+      "purl": "pkg:npm/@radix-ui%2Freact-separator@1.2.4",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-slider@1.6.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-slider@1.7.1",
       "type": "library",
       "name": "@radix-ui/react-slider",
-      "version": "1.6.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-slider@1.6.4",
+      "version": "1.7.1",
+      "purl": "pkg:npm/@radix-ui%2Freact-slider@1.7.1",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-slot@1.5.3",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-slot@1.5.4",
       "type": "library",
       "name": "@radix-ui/react-slot",
-      "version": "1.5.3",
-      "purl": "pkg:npm/@radix-ui%2Freact-slot@1.5.3",
+      "version": "1.5.4",
+      "purl": "pkg:npm/@radix-ui%2Freact-slot@1.5.4",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-switch@1.4.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-switch@1.4.6",
       "type": "library",
       "name": "@radix-ui/react-switch",
-      "version": "1.4.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-switch@1.4.4",
+      "version": "1.4.6",
+      "purl": "pkg:npm/@radix-ui%2Freact-switch@1.4.6",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-tabs@1.2.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-tabs@1.2.6",
       "type": "library",
       "name": "@radix-ui/react-tabs",
-      "version": "1.2.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-tabs@1.2.4",
+      "version": "1.2.6",
+      "purl": "pkg:npm/@radix-ui%2Freact-tabs@1.2.6",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-toast@1.3.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-toast@1.3.6",
       "type": "library",
       "name": "@radix-ui/react-toast",
-      "version": "1.3.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-toast@1.3.4",
+      "version": "1.3.6",
+      "purl": "pkg:npm/@radix-ui%2Freact-toast@1.3.6",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-toggle@1.2.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-toggle@1.2.5",
       "type": "library",
       "name": "@radix-ui/react-toggle",
-      "version": "1.2.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-toggle@1.2.4",
+      "version": "1.2.5",
+      "purl": "pkg:npm/@radix-ui%2Freact-toggle@1.2.5",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-toggle-group@1.2.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-toggle-group@1.2.6",
       "type": "library",
       "name": "@radix-ui/react-toggle-group",
-      "version": "1.2.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-toggle-group@1.2.4",
+      "version": "1.2.6",
+      "purl": "pkg:npm/@radix-ui%2Freact-toggle-group@1.2.6",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@radix-ui%2Freact-tooltip@1.4.4",
+      "bom-ref": "pkg:npm/@radix-ui%2Freact-tooltip@1.5.1",
       "type": "library",
       "name": "@radix-ui/react-tooltip",
-      "version": "1.4.4",
-      "purl": "pkg:npm/@radix-ui%2Freact-tooltip@1.4.4",
+      "version": "1.5.1",
+      "purl": "pkg:npm/@radix-ui%2Freact-tooltip@1.5.1",
       "scope": "required"
     },
     {
@@ -331,11 +331,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@supabase%2Fsupabase-js@2.120.0",
+      "bom-ref": "pkg:npm/@supabase%2Fsupabase-js@2.120.1",
       "type": "library",
       "name": "@supabase/supabase-js",
-      "version": "2.120.0",
-      "purl": "pkg:npm/@supabase%2Fsupabase-js@2.120.0",
+      "version": "2.120.1",
+      "purl": "pkg:npm/@supabase%2Fsupabase-js@2.120.1",
       "scope": "required"
     },
     {
@@ -435,11 +435,11 @@
       "scope": "optional"
     },
     {
-      "bom-ref": "pkg:npm/@types%2Freact@19.3.3",
+      "bom-ref": "pkg:npm/@types%2Freact@19.3.4",
       "type": "library",
       "name": "@types/react",
-      "version": "19.3.3",
-      "purl": "pkg:npm/@types%2Freact@19.3.3",
+      "version": "19.3.4",
+      "purl": "pkg:npm/@types%2Freact@19.3.4",
       "scope": "optional"
     },
     {
@@ -619,11 +619,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/lucide-react@1.90.0",
+      "bom-ref": "pkg:npm/lucide-react@1.94.0",
       "type": "library",
       "name": "lucide-react",
-      "version": "1.90.0",
-      "purl": "pkg:npm/lucide-react@1.90.0",
+      "version": "1.94.0",
+      "purl": "pkg:npm/lucide-react@1.94.0",
       "scope": "required"
     },
     {
@@ -667,11 +667,11 @@
       "scope": "optional"
     },
     {
-      "bom-ref": "pkg:npm/prettier@3.10.2",
+      "bom-ref": "pkg:npm/prettier@3.10.3",
       "type": "library",
       "name": "prettier",
-      "version": "3.10.2",
-      "purl": "pkg:npm/prettier@3.10.2",
+      "version": "3.10.3",
+      "purl": "pkg:npm/prettier@3.10.3",
       "scope": "optional"
     },
     {
@@ -707,11 +707,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/react-resizable-panels@4.27.2",
+      "bom-ref": "pkg:npm/react-resizable-panels@4.27.5",
       "type": "library",
       "name": "react-resizable-panels",
-      "version": "4.27.2",
-      "purl": "pkg:npm/react-resizable-panels@4.27.2",
+      "version": "4.27.5",
+      "purl": "pkg:npm/react-resizable-panels@4.27.5",
       "scope": "required"
     },
     {
@@ -747,11 +747,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/tw-animate-css@1.3.4",
+      "bom-ref": "pkg:npm/tw-animate-css@1.5.0",
       "type": "library",
       "name": "tw-animate-css",
-      "version": "1.3.4",
-      "purl": "pkg:npm/tw-animate-css@1.3.4",
+      "version": "1.5.0",
+      "purl": "pkg:npm/tw-animate-css@1.5.0",
       "scope": "required"
     },
     {
@@ -763,11 +763,11 @@
       "scope": "optional"
     },
     {
-      "bom-ref": "pkg:npm/typescript-eslint@8.75.0",
+      "bom-ref": "pkg:npm/typescript-eslint@8.76.0",
       "type": "library",
       "name": "typescript-eslint",
-      "version": "8.75.0",
-      "purl": "pkg:npm/typescript-eslint@8.75.0",
+      "version": "8.76.0",
+      "purl": "pkg:npm/typescript-eslint@8.76.0",
       "scope": "optional"
     },
     {
@@ -779,11 +779,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/vite@8.4.2",
+      "bom-ref": "pkg:npm/vite@8.4.4",
       "type": "library",
       "name": "vite",
-      "version": "8.4.2",
-      "purl": "pkg:npm/vite@8.4.2",
+      "version": "8.4.4",
+      "purl": "pkg:npm/vite@8.4.4",
       "scope": "optional"
     },
     {
