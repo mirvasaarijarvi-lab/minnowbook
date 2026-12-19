@@ -11,13 +11,13 @@
  *   - the JSON error shape supabase-js surfaces back to the app
  *
  * Designed to run only inside CI against the local Supabase stack
- * spawned by `.github/workflows/reservation-type-limit-live.yml`. The
+ * spawned by `.github/workflows/tier-trigger-tests.yml`. The
  * file is excluded from the default vitest pattern (`src/**`) so regular
  * `npm test` never tries to dial a non-existent database.
  *
  * Configuration:
  *   SUPABASE_URL              default http://127.0.0.1:54321
- *   SUPABASE_SERVICE_ROLE_KEY required to insert into auth.users / tenants
+ *   SERVICE_ROLE_KEY or SUPABASE_SERVICE_ROLE_KEY required to insert into auth.users / tenants
  *
  * The service-role key bypasses RLS, which we want here: we are testing
  * the trigger contract, not RLS. RLS is covered by the dedicated
@@ -29,7 +29,8 @@ import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 
 const SUPABASE_URL = process.env.SUPABASE_URL ?? "http://127.0.0.1:54321";
-const SERVICE_ROLE_KEY = process.env.SERVICE_ROLE_KEY;
+const SERVICE_ROLE_KEY =
+  process.env.SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 // Skip the entire suite cleanly when run outside CI (no key present).
 // `describe.skipIf` keeps the test discoverable but inert locally.

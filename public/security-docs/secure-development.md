@@ -34,7 +34,7 @@ This document is the formal SDLC for MimmoBook. It describes how features are de
   - `cross-tenant-rls`, `cross-tenant-rls-local`, `cross-tenant-storage-adversarial`
   - `signed-url-malicious-paths`, `storage-path-sanitizer`
   - `rls-cors-gate`, `rls-merge-gate`, `permission-arity`
-  - `reservation-type-limit-live`, `tier-trigger-tests`
+  - `tier-trigger-tests`
   - `workflow-security-regression`, `sbom`
 
 ## 5. Build and supply chain

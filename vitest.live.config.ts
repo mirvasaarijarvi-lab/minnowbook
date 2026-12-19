@@ -8,7 +8,7 @@
  *   bunx vitest run --config vitest.live.config.ts
  *
  * The corresponding workflow lives at
- * `.github/workflows/reservation-type-limit-live.yml`.
+ * `.github/workflows/tier-trigger-tests.yml`.
  */
 import { defineConfig } from "vitest/config";
 

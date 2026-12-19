@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Writes the CI placeholder migrations (copied from reservation-type-limit-live.yml;
+# Writes the CI placeholder migrations (copied from tier-trigger-tests.yml;
 # keep in sync, see docs/ci-placeholder-ids.md). Local CI backends only.
 set -euo pipefail
 cat > supabase/migrations/20260224082115_ci_placeholder_tenant.sql <<'SQL'
