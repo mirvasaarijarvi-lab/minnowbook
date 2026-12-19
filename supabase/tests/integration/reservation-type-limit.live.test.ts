@@ -11,13 +11,13 @@
  *   - the JSON error shape supabase-js surfaces back to the app
  *
  * Designed to run only inside CI against the local Supabase stack
- * spawned by `.github/workflows/reservation-type-limit-live.yml`. The
+ * spawned by `.github/workflows/tier-trigger-tests.yml`. The
  * file is excluded from the default vitest pattern (`src/**`) so regular
  * `npm test` never tries to dial a non-existent database.
  *
  * Configuration:
  *   SUPABASE_URL              default http://127.0.0.1:54321
- *   SUPABASE_SERVICE_ROLE_KEY required to insert into auth.users / tenants
+ *   SERVICE_ROLE_KEY or SUPABASE_SERVICE_ROLE_KEY required to insert into auth.users / tenants
  *
  * The service-role key bypasses RLS, which we want here: we are testing
  * the trigger contract, not RLS. RLS is covered by the dedicated
@@ -29,7 +29,8 @@ import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 
 const SUPABASE_URL = process.env.SUPABASE_URL ?? "http://127.0.0.1:54321";
-const SERVICE_ROLE_KEY = process.env.SERVICE_ROLE_KEY;
+const SERVICE_ROLE_KEY =
+  process.env.SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 // Skip the entire suite cleanly when run outside CI (no key present).
 // `describe.skipIf` keeps the test discoverable but inert locally.
@@ -61,31 +62,21 @@ describe.skipIf(skip)("LIVE: reservation-type cap end-to-end", () => {
   async function makeProfessionalTenant(
     seedTypes: string[] = ["restaurant"],
   ): Promise<TestTenant> {
-    const ownerUserId = randomUUID();
-    const tenantSlug = `lim-${ownerUserId.slice(0, 8)}`;
+    const tenantSlug = `lim-${randomUUID().slice(0, 8)}`;
 
-    // 1) auth user (service-role bypasses RLS).
-    const { error: userErr } = await admin
-      .rpc("noop_unused", {})
-      .then(() => ({ error: null }))
-      .catch(() => ({ error: null }));
-    void userErr;
-    const { error: insertUserErr } = await admin
-      .schema("auth" as never)
-      .from("users" as never)
-      .insert({
-        id: ownerUserId,
-        instance_id: "00000000-0000-0000-0000-000000000000",
-        aud: "authenticated",
-        role: "authenticated",
+    // PostgREST does not expose the auth schema, so seed the owner through
+    // the Auth admin API instead of inserting into auth.users directly.
+    const { data: createdUser, error: insertUserErr } =
+      await admin.auth.admin.createUser({
         email: `${tenantSlug}@test.invalid`,
-        encrypted_password: "",
-        email_confirmed_at: new Date().toISOString(),
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      } as never);
-    if (insertUserErr)
-      throw new Error(`seed auth user failed: ${insertUserErr.message}`);
+        password: "Test-Passw0rd-9aFf!",
+        email_confirm: true,
+      });
+    if (insertUserErr || !createdUser.user)
+      throw new Error(
+        `seed auth user failed: ${insertUserErr?.message ?? "no user returned"}`,
+      );
+    const ownerUserId = createdUser.user.id;
 
     // 2) tenant row directly (avoids create_tenant RPC's "one tenant per user" guard
     // tripping on parallel tests).
@@ -138,11 +129,7 @@ describe.skipIf(skip)("LIVE: reservation-type cap end-to-end", () => {
       await admin.from("role_permissions").delete().eq("tenant_id", tenantId);
       await admin.from("role_definitions").delete().eq("tenant_id", tenantId);
       await admin.from("tenants").delete().eq("id", tenantId);
-      await admin
-        .schema("auth" as never)
-        .from("users" as never)
-        .delete()
-        .eq("id", ownerUserId);
+      await admin.auth.admin.deleteUser(ownerUserId);
     }
   });
 

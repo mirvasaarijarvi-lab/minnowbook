@@ -45,10 +45,9 @@ a step named **"Inject placeholder tenant for local-only seed data"**, which
 runs after the Supabase CLI install and before `supabase start`:
 
 - `.github/workflows/tier-trigger-tests.yml` , runs the raw psql
-  trigger regression tests in `supabase/tests/*.sql`.
-- `.github/workflows/reservation-type-limit-live.yml` , runs the
-  end-to-end vitest suite in `supabase/tests/integration/` against a
-  real PostgREST + Postgres stack.
+  trigger regression tests in `supabase/tests/*.sql` and then the
+  end-to-end vitest suite in `supabase/tests/integration/` against the
+  same PostgREST + Postgres stack.
 
 The cross-tenant RLS workflow
 (`.github/workflows/cross-tenant-rls-local.yml`) uses the same pattern

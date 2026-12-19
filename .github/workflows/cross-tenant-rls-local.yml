@@ -29,42 +29,26 @@ permissions: {}
 jobs:
   rls-local:
     name: Cross-Tenant RLS (local stack, ${{ matrix.label }})
-    # Dependabot pull requests skip this seven-leg local Supabase matrix.
+    # Dependabot pull requests skip this two-leg local Supabase matrix.
     if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     permissions:
       contents: read
     strategy:
       fail-fast: false
-      # Every matrix leg boots a local Supabase stack with the same Docker
-      # project id and fixed host ports (54321 to 54328). On shared runners,
-      # parallel legs race for those ports and can also remove each other's
-      # `supabase_*` containers during cleanup, causing all starts to fail.
-      max-parallel: 1
+      # Two legs: table/RPC RLS (`core`) and the full storage suite
+      # (`storage`). Each leg still boots its own ephemeral stack so
+      # storage leftovers cannot affect the table sweep, and the storage
+      # job runs every previously split storage filter in one process.
       matrix:
         include:
           - label: core
             flavor: local-core
             command: test:rls-report:core
-          - label: storage-baseline
-            flavor: local-storage-baseline
-            command: test:rls-report:storage-baseline
-          - label: storage-nested-private
-            flavor: local-storage-nested-private
-            command: test:rls-report:storage-nested-private
-          - label: storage-nested-assets
-            flavor: local-storage-nested-assets
-            command: test:rls-report:storage-nested-assets
-          - label: storage-adversarial
-            flavor: local-storage-adversarial
-            command: test:rls-report:storage-adversarial
-          - label: storage-assets
-            flavor: local-storage-assets
-            command: test:rls-report:storage-assets
-          - label: storage-multipart
-            flavor: local-storage-multipart
-            command: test:rls-report:storage-multipart
+          - label: storage
+            flavor: local-storage
+            command: test:rls-report:storage
 
     steps:
       - name: Checkout code

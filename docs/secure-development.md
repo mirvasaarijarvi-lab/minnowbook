@@ -34,7 +34,7 @@ This document is the formal SDLC for MimmoBook. It describes how features are de
   - `cross-tenant-rls`, `cross-tenant-rls-local`, `cross-tenant-storage-adversarial`
   - `signed-url-malicious-paths`, `storage-path-sanitizer`
   - `rls-cors-gate`, `rls-merge-gate`, `permission-arity`
-  - `reservation-type-limit-live`, `tier-trigger-tests`
+  - `tier-trigger-tests`
   - `workflow-security-regression`, `sbom`
 - Changes to MimmoAid's instructions must include the refreshed saved copy in the same commit, and reviewers check that its diff holds only the intended wording. See `docs/mimmoaid-prompt-snapshot.md`.
 

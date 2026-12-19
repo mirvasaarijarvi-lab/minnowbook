@@ -16,10 +16,10 @@ on:
     - cron: "17 4 * * *"
   workflow_run:
     workflows:
-      - "Live Reservation-Type Cap Tests"
-      - "E2E"
-      - "Cross-tenant RLS"
-      - "Cross-tenant storage adversarial"
+      - "SQL Trigger Tests"
+      - "E2E Tests"
+      - "Cross-Tenant RLS (Live Mode)"
+      - "Cross-Tenant Storage RLS (Adversarial)"
     types: [completed]
 
 concurrency:

@@ -7,6 +7,13 @@ name: SQL Trigger Tests
 # an exception inside the SQL DO block, which fails the psql command and
 # fails the CI build.
 #
+# The same boot also runs the live reservation-type cap suite in
+# supabase/tests/integration/ through PostgREST / supabase-js. That suite
+# used to live in reservation-type-limit-live.yml and started a second
+# Docker stack on every PR. After the psql suite finishes, an isolation
+# check confirms leftover trigger-test rows are gone before vitest runs,
+# so the two suites cannot pollute each other's tenant state.
+#
 # When Docker is not available on the runner the job emits a notice and
 # exits 0 to avoid blocking PRs on infra issues. The same pattern is used
 # by .github/workflows/cross-tenant-rls-local.yml.
@@ -30,7 +37,7 @@ jobs:
     # Dependabot pull requests skip this local Supabase stack.
     if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 50
     permissions:
       contents: read
 
@@ -62,6 +69,24 @@ jobs:
         run: |
           echo "::notice::Docker unavailable on this runner, skipping SQL trigger tests."
 
+      - name: Setup Bun
+        if: steps.docker-check.outputs.available == 'true'
+        uses: ./.github/actions/setup-bun-with-diagnostics
+
+      - name: Cache Bun dependencies
+        if: steps.docker-check.outputs.available == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock', 'bun.lockb', 'package.json') }}
+
+      - name: Install dependencies
+        if: steps.docker-check.outputs.available == 'true'
+        run: |
+          rm -rf node_modules
+          bun install --frozen-lockfile
+
       - name: Setup Supabase CLI
         id: supabase-cli
         if: steps.docker-check.outputs.available == 'true'
@@ -79,7 +104,7 @@ jobs:
       # (tenant, sites, staff user). We pre-create placeholder rows so
       # the seeds attach cleanly. IDs and rationale are documented in
       # docs/ci-placeholder-ids.md , keep this step in sync with the
-      # equivalent step in reservation-type-limit-live.yml and cross-tenant-rls-local.yml.
+      # equivalent step in cross-tenant-rls-local.yml.
       - name: Inject placeholder tenant for local-only seed data
         if: steps.docker-check.outputs.available == 'true' && steps.supabase-cli.outcome == 'success'
         run: |
@@ -230,6 +255,20 @@ jobs:
           echo "::error::Postgres never came up"
           exit 1
 
+      - name: Wait for PostgREST API
+        if: steps.supabase-start.outcome == 'success'
+        run: |
+          set -uo pipefail
+          for i in $(seq 1 120); do
+            if curl -sf --max-time 5 "http://127.0.0.1:54321/rest/v1/" >/dev/null 2>&1; then
+              echo "PostgREST ready after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::PostgREST never came up after 120s"
+          exit 1
+
       - name: Run SQL trigger tests
         if: steps.supabase-start.outcome == 'success'
         env:
@@ -256,6 +295,87 @@ jobs:
             exit 1
           fi
 
+      # The psql suite creates a unique professional-tier tenant and
+      # deletes it on success. The live vitest suite creates its own
+      # lim-* tenants through PostgREST. Confirm the SQL rows are gone
+      # before vitest starts so leftover trigger-test state cannot
+      # change cap counts, unique slugs, or owner lookups.
+      - name: Verify psql suite left no leftover tenant state
+        if: steps.supabase-start.outcome == 'success'
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          leftover=$(psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -At -c "
+            SELECT count(*) FROM public.tenants
+            WHERE slug LIKE 'tier-test-%'
+               OR name LIKE 'Tier Test %'
+               OR slug LIKE 'lim-%'
+               OR name LIKE 'Live Cap Test %';
+          ")
+          leftover="${leftover:-}"
+          echo "Leftover trigger/live-cap tenants after psql suite: ${leftover}"
+          if [ "$leftover" != "0" ]; then
+            echo "::error::psql trigger tests left ${leftover} tenant row(s) behind; refusing to run the live suite against polluted state."
+            psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c "
+              SELECT id, slug, name FROM public.tenants
+              WHERE slug LIKE 'tier-test-%'
+                 OR name LIKE 'Tier Test %'
+                 OR slug LIKE 'lim-%'
+                 OR name LIKE 'Live Cap Test %';
+            "
+            exit 1
+          fi
+
+      - name: Resolve local Supabase keys
+        id: keys
+        if: steps.supabase-start.outcome == 'success'
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          {
+            echo "url=${API_URL}"
+            echo "service_role=${SERVICE_ROLE_KEY}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Run live reservation-type cap tests
+        if: steps.supabase-start.outcome == 'success'
+        env:
+          SUPABASE_URL: ${{ steps.keys.outputs.url }}
+          SERVICE_ROLE_KEY: ${{ steps.keys.outputs.service_role }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ steps.keys.outputs.service_role }}
+        run: |
+          set -euo pipefail
+          bunx vitest run --config vitest.live.config.ts --reporter=verbose
+
       - name: Stop local Supabase stack
         if: always() && steps.supabase-start.outcome == 'success'
         run: supabase stop --no-backup || true
+
+  # Preserve the previous live-suite status check name so branch
+  # protection does not wait forever for a workflow that no longer
+  # exists. This job does not boot Docker; it only reports the
+  # combined job's result under the historical check name.
+  live-cap-status:
+    name: Reservation-type cap (live Postgres)
+    needs: trigger-tests
+    if: always() && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Report combined live-cap result
+        env:
+          RESULT: ${{ needs.trigger-tests.result }}
+        run: |
+          set -euo pipefail
+          echo "Combined SQL + live reservation-type cap job result: ${RESULT}"
+          if [ "$RESULT" = "skipped" ]; then
+            echo "::notice::Combined trigger job was skipped; matching the previous live-cap skip."
+            exit 0
+          fi
+          if [ "$RESULT" != "success" ]; then
+            echo "::error::Reservation-type cap (live Postgres) failed because the combined trigger job result was ${RESULT}."
+            exit 1
+          fi
