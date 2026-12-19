@@ -421,6 +421,13 @@
       "when": 1797430461002,
       "tag": "0059_kitchen_price_guard_and_email_log_hash",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797671354988,
+      "tag": "0060_permission_probe_resources_offers_reschedule",
+      "breakpoints": true
     }
   ]
 }

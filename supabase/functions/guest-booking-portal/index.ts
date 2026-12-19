@@ -469,7 +469,7 @@ export async function handleGuestBookingPortalRequest(req: Request): Promise<Res
 
       const { data: reservation } = await admin
         .from("reservations")
-        .select("id, tenant_id, status, date, guest_name")
+        .select("id, tenant_id, status, date, guest_name, guest_email")
         .eq("id", tokenRow.reservation_id)
         .eq("tenant_id", tokenRow.tenant_id)
         .maybeSingle();
@@ -499,6 +499,8 @@ export async function handleGuestBookingPortalRequest(req: Request): Promise<Res
           requested_start_time: requestedStart,
           requested_end_time: requestedEnd,
           guest_note: note,
+          // Saved now so the later decision email cannot be redirected.
+          notify_email: reservation.guest_email ?? null,
         })
         .select("id, requested_date, requested_start_time, status")
         .single();

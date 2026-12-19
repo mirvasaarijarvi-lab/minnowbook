@@ -1614,6 +1614,7 @@ export type Database = {
           created_at: string
           guest_note: string | null
           id: string
+          notify_email: string | null
           requested_date: string
           requested_end_time: string | null
           requested_start_time: string | null
@@ -1630,6 +1631,7 @@ export type Database = {
           created_at?: string
           guest_note?: string | null
           id?: string
+          notify_email?: string | null
           requested_date: string
           requested_end_time?: string | null
           requested_start_time?: string | null
@@ -1645,6 +1647,7 @@ export type Database = {
           created_at?: string
           guest_note?: string | null
           id?: string
+          notify_email?: string | null
           requested_date?: string
           requested_end_time?: string | null
           requested_start_time?: string | null

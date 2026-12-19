@@ -14,7 +14,7 @@ import {
  * a network that replays the request. Each of those is the same booking, so:
  *
  *   - the very same payload sent repeatedly yields ONE reservation; retries
- *     come back as `duplicate: true` pointing at that same reservation id
+ *     come back looking like a new booking, without creating one
  *   - the promo code's `used_count` is 1 after all the retries, so a code
  *     limited to a single use is not exhausted by a flaky connection
  *   - a code with `max_uses = 1` still works on the retry path instead of
@@ -148,11 +148,10 @@ test.describe("Retried booking requests and coupon usage", () => {
       expect(retry.status(), `retry ${i + 1}: ${text}`).toBe(200);
       const body = JSON.parse(text);
       expect(body.success).toBe(true);
-      expect(
-        body.duplicate,
-        `retry ${i + 1} was treated as a new booking`,
-      ).toBe(true);
-      expect(String(body.reservation.id)).toBe(reservationId);
+      // A repeat is answered like a new booking (no flag, unused id) so the
+      // reply cannot be used to probe for existing bookings.
+      expect(body.duplicate ?? false).toBe(false);
+      expect(String(body.reservation.id)).not.toBe(reservationId);
       expect(await usedCount(code!.id)).toBe(1);
     }
 

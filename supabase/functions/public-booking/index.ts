@@ -911,16 +911,19 @@ export const handlePublicBookingRequest = async (
         console.log(
           `[public-booking] duplicate request ignored; returning reservation ${existing.id}`,
         );
-        // Never echo the existing booking's references: the caller has not
-        // proved they own it, so only a generic "already received" answer
-        // is returned.
+        // The reply is the same as for a new booking: no duplicate flag and
+        // an unused placeholder id. The caller has not proved they made the
+        // earlier booking, so a different answer would tell strangers that a
+        // guest has already booked.
         return new Response(
           JSON.stringify({
             success: true,
-            duplicate: true,
             warning: null,
-            reservation: null,
-            linked_group_id: null,
+            reservation: {
+              id: crypto.randomUUID(),
+              linked_group_id: linked_group_id ?? null,
+            },
+            linked_group_id: linked_group_id ?? null,
             linked_siblings: [],
             capacity: {
               current_load: null,

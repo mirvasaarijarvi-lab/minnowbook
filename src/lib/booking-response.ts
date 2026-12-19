@@ -2,9 +2,9 @@
 // confirmation for a booking it cannot vouch for.
 //
 // - "created":   a new reservation was made (reservation.id present).
-// - "duplicate": the exact same booking was already received. The server may
-//                send `reservation: null` here on purpose (it never reveals the
-//                existing booking's references), so no id is required.
+// - "duplicate": a retry that carried the same idempotency key as an earlier
+//                request. A repeat without a key is answered like a new
+//                booking, so strangers cannot learn that a guest already booked.
 // - "invalid":   anything else, e.g. a success reply without a reservation and
 //                without the duplicate flag. Treated as a failed submission.
 export type BookingOutcome = "created" | "duplicate" | "invalid";

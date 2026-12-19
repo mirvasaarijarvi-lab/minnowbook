@@ -163,7 +163,7 @@ Deno.test({
 
 Deno.test({
   name:
-    "public-booking: an exact repeat creates no second reservation and is flagged duplicate",
+    "public-booking: an exact repeat creates no second reservation and reveals nothing",
   ignore: SERVICE_KEY.length === 0,
   sanitizeOps: true,
   sanitizeResources: true,
@@ -204,15 +204,15 @@ Deno.test({
       const repeat = await callFn(body);
       assertEquals(repeat.res.status, 200, `repeat failed: ${repeat.text}`);
       assertEquals(repeat.json?.success, true);
-      assertEquals(
-        repeat.json?.duplicate,
-        true,
-        "an exact repeat must be flagged duplicate so the guest is told plainly",
+      assert(
+        !repeat.json?.duplicate,
+        "a repeat must look like a new booking, or strangers could probe for existing bookings",
       );
-      assertEquals(
-        repeat.json?.reservation?.id,
-        firstId,
-        "the repeat must return the first reservation, not a new one",
+      const repeatId = repeat.json?.reservation?.id;
+      assert(typeof repeatId === "string" && repeatId.length > 0);
+      assert(
+        repeatId !== firstId,
+        "the repeat must not hand back the first reservation's id",
       );
 
       assertEquals(

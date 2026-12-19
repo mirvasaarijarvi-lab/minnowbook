@@ -2,3 +2,5 @@
 - Guest contact details never go into diagnostic logs: booking_validation_log stores no guest name or email, and email_send_log stores a masked address plus `recipient_hash` for lookups, because logs outlive the booking and reach wider audiences.
 - Public booking replies carry no capacity or demand signal; over-capacity is recorded for staff only, because any signal lets strangers probe a business's load.
 - Edge functions that change a booking check `has_permission(..., 'reservations.edit', ...)` on top of approved membership, because role names alone ignore per-role permission changes.
+- A repeated public booking without the caller's own idempotency key is answered exactly like a new one, because a "duplicate" answer tells strangers a guest already booked.
+- Reschedule decision emails go to the address saved on the request when the guest made it, never the booking's current address, because staff can edit that one.

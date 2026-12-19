@@ -113,7 +113,7 @@ export async function handleRescheduleReviewRequest(req: Request): Promise<Respo
 
     const { data: request } = await adminClient
       .from("reschedule_requests")
-      .select("id, tenant_id, reservation_id, requested_date, requested_start_time, requested_end_time, status")
+      .select("id, tenant_id, reservation_id, requested_date, requested_start_time, requested_end_time, status, notify_email")
       .eq("id", requestId)
       .maybeSingle();
 
@@ -207,9 +207,15 @@ export async function handleRescheduleReviewRequest(req: Request): Promise<Respo
       ? (request.requested_start_time ?? reservation.start_time)
       : reservation.start_time;
 
+    // The decision goes to the address saved when the guest made the request,
+    // never the booking's current address: staff can edit that one, and it
+    // must not decide who receives an email in the venue's name.
+    const notifyEmail = typeof request.notify_email === "string" ? request.notify_email.trim() : "";
+    if (!notifyEmail) return json({ ok: true, decision });
+
     try {
       await sendManagedEmail(adminClient, {
-        to: reservation.guest_email,
+        to: notifyEmail,
         from: `MimmoBook <noreply@${SENDER_DOMAIN}>`,
         sender_domain: SENDER_DOMAIN,
         subject: variant.subject,
