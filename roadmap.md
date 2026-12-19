@@ -1,3 +1,10 @@
+# December 19 PR #197
+
+- [x] Open draft PR #197 from main 3d2ff406 with 39 same-major package updates (Radix, lucide-react 1.94.0, vite 8.4.4, prettier 3.10.3 and others), rolldown ~1.5.0 and postcss ^8.5.35 overrides; seven files differ from main. Query 5.104.2 and jest-dom 7.0.1 held. Workflow token needed no file change. Local lockfile, floor, audit and build checks pass; 2904 unit tests pass.
+- [ ] Confirm #197's GitHub checks before any merge. Waits on GitHub and the owner.
+- [ ] reservation-authorization-audit (live database test, skipped in CI) fails on saved main: it flags the restrictive second-factor policy on reservations as unscoped. Waits on the owner's decision to adjust the audit.
+- [ ] fs-extra 11.3.6 still blocked by unzipper 0.12.5's exact 11.3.1 pin.
+
 # December 16 PR #196
 
 - [x] Resolve #196's four inventory conflicts by joining it with main 36eab2ff; still only lucide-react 1.90.0 across seven files. Not merged.
