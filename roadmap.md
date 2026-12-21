@@ -1,3 +1,9 @@
+# December 21 PR #201
+
+- [x] Open draft PR #201 from main 16b44888 superseding #199 (codeql-action 4.39.7, with action-versions.json synced) and #200 (email-js 0.20.1, edge-function import moved to ^0.20.0). Twelve files differ from main; all saved Lovable work and today's four security fixes are on main already. Local lockfile, floor, action-version, build and 324 targeted tests pass.
+- [ ] Confirm #201's GitHub checks before any merge; #199 and #200 stay open until then. Waits on GitHub and the owner.
+- [ ] After #201 merges, republish the eight email-sending backend functions so they run on email-js 0.20.1. Waits on the merge.
+
 # December 19 PR #197
 
 - [x] Open draft PR #197 from main 3d2ff406 with 39 same-major package updates (Radix, lucide-react 1.94.0, vite 8.4.4, prettier 3.10.3 and others), rolldown ~1.5.0 and postcss ^8.5.35 overrides; seven files differ from main. Query 5.104.2 and jest-dom 7.0.1 held. Workflow token needed no file change. Local lockfile, floor, audit and build checks pass; 2904 unit tests pass.
