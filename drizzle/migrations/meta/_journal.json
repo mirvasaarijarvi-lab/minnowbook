@@ -428,6 +428,13 @@
       "when": 1797671354988,
       "tag": "0060_permission_probe_resources_offers_reschedule",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1797834172438,
+      "tag": "0061_kitchen_order_writes_and_settings_mfa",
+      "breakpoints": true
     }
   ]
 }

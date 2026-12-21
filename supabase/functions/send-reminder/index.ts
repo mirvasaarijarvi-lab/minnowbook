@@ -334,6 +334,25 @@ export async function handleSendReminderRequest(req: Request): Promise<Response>
       );
     }
 
+    // Emailing a guest is a booking action: the caller's role must still hold
+    // booking-edit access, so a role with that access removed cannot send.
+    if (!sysAdmin) {
+      const { data: canEdit, error: permErr } = await adminClient.rpc(
+        "has_permission",
+        {
+          p_user_id: callingUser.id,
+          p_permission: "reservations.edit",
+          p_tenant_id: callerRole!.tenant_id,
+        },
+      );
+      if (permErr || canEdit !== true) {
+        return new Response(
+          JSON.stringify({ error: "Forbidden", message: "Insufficient permissions" }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+    }
+
     const body = await req.json();
     const reservationId = body.reservationId;
     const emailType: string = body.emailType || "reminder";

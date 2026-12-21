@@ -5,3 +5,5 @@
 - A repeated public booking without the caller's own idempotency key is answered exactly like a new one, because a "duplicate" answer tells strangers a guest already booked.
 - Reschedule decision emails go to the address saved on the request when the guest made it, never the booking's current address, because staff can edit that one.
 - Versioned `npm:` imports in edge functions stay within the version installed from package.json (for example `@supabase/supabase-js@2`, `@lovable.dev/email-js@^0.18.0`), because the preview build check resolves them from node_modules and fails on any other version.
+- Edge functions that email a guest about a booking apply the same `reservations.edit` check, because sending is a booking action and approved membership alone ignores per-role permissions.
+- A full special occasion is refused with no seats-left number in the reply or message; the count goes to the staff log only, because an oversized request would otherwise measure a business's bookings.

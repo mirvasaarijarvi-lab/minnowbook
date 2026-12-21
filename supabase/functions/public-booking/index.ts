@@ -1054,11 +1054,9 @@ export const handlePublicBookingRequest = async (
           SEATING_REQUIRED:
             "Please choose a sitting time for this special occasion",
           INVALID_SEATING: "Please choose one of the offered sitting times",
-          FULL: `This special occasion is fully booked${
-            typeof check.remaining === "number"
-              ? ` (${check.remaining} seat(s) left)`
-              : ""
-          }`,
+          // No seat count: a number here would let strangers measure how
+          // many guests have booked by asking for an oversized party.
+          FULL: "This special occasion is fully booked",
         };
         const err = new Error(
           messages[check.reason] ?? "This special occasion cannot be booked",
@@ -1068,8 +1066,8 @@ export const handlePublicBookingRequest = async (
           OCCASION_ERROR_CODES.OCCASION_UNAVAILABLE;
         (err as any).occasion = {
           name: (occasion as any)?.name ?? null,
-          remaining:
-            typeof check.remaining === "number" ? check.remaining : null,
+          // Seats left are recorded for staff below, never sent to the guest.
+          remaining: null,
           seatingTimes: parseSeatingTimes((occasion as any)?.seating_times),
           seating: start_time ? String(start_time).slice(0, 5) : null,
         } satisfies OccasionErrorContext;
@@ -1094,6 +1092,8 @@ export const handlePublicBookingRequest = async (
             rejectionTag((err as any).error_code),
             `[OCCASION_REFUSED] ${(err as any).message} (occasion=${
               (occasion as any)?.name ?? "unknown"
+            }, seats_left=${
+              typeof check.remaining === "number" ? check.remaining : "n/a"
             }, date=${date}, time=${start_time ?? "n/a"})`,
           ],
         });
@@ -1456,10 +1456,12 @@ export const handlePublicBookingRequest = async (
         special_occasion_id &&
         /fully booked/i.test(insertErr.message ?? "")
       ) {
-        const fullErr = new Error(insertErr.message);
+        // The database message carries the seats left, so it stays in the
+        // staff log above and the guest gets a fixed sentence.
+        const fullErr = new Error("This special occasion is fully booked");
         (fullErr as any).error_code = OCCASION_ERROR_CODES.OCCASION_FULL;
         (fullErr as any).occasion = {
-          remaining: 0,
+          remaining: null,
           seating: validatedOccasionSeating
             ? validatedOccasionSeating.slice(0, 5)
             : null,
