@@ -4,3 +4,4 @@
 - Edge functions that change a booking check `has_permission(..., 'reservations.edit', ...)` on top of approved membership, because role names alone ignore per-role permission changes.
 - A repeated public booking without the caller's own idempotency key is answered exactly like a new one, because a "duplicate" answer tells strangers a guest already booked.
 - Reschedule decision emails go to the address saved on the request when the guest made it, never the booking's current address, because staff can edit that one.
+- Versioned `npm:` imports in edge functions stay within the version installed from package.json (for example `@supabase/supabase-js@2`, `@lovable.dev/email-js@^0.18.0`), because the preview build check resolves them from node_modules and fails on any other version.

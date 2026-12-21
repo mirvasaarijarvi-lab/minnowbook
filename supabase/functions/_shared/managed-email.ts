@@ -2,7 +2,7 @@
 // senders that build their own HTML at send time. Delivery, retries,
 // suppression and unsubscribe handling run on Lovable's side; this helper
 // only records the outcome in email_send_log (sent / suppressed / failed).
-import { EmailAPIError, sendLovableEmail } from "npm:@lovable.dev/email-js@^0.3.1";
+import { EmailAPIError, sendLovableEmail } from "npm:@lovable.dev/email-js@^0.18.0";
 
 export interface ManagedEmail {
   to: string;
