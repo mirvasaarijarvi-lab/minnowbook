@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:475ef2d1-d511-5bb3-877f-9dfb2b15c167",
+  "serialNumber": "urn:uuid:ea2b2997-7865-59fc-b4a4-48e20e1bae48",
   "version": 1,
   "metadata": {
     "tools": [
@@ -20,7 +20,7 @@
       "properties": [
         {
           "name": "dependencies:sha256",
-          "value": "36c06cd6699116040981617fc98c59f8f0342a0043b99a2617b09fc0673cace7"
+          "value": "f70eda4c9c7940f84955fafd8fb2011c6988e77f2917e38ec9cb167fe6572c1d"
         }
       ]
     }
@@ -51,11 +51,11 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@lovable.dev%2Femail-js@0.18.0",
+      "bom-ref": "pkg:npm/@lovable.dev%2Femail-js@0.20.1",
       "type": "library",
       "name": "@lovable.dev/email-js",
-      "version": "0.18.0",
-      "purl": "pkg:npm/@lovable.dev%2Femail-js@0.18.0",
+      "version": "0.20.1",
+      "purl": "pkg:npm/@lovable.dev%2Femail-js@0.20.1",
       "scope": "required"
     },
     {
