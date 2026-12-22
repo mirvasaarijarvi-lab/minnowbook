@@ -121,6 +121,11 @@ const FLOORS = {
     min: "7.6.1",
     reason: "AIKIDO-2026-453894 (wildcard public suffix misclassification)",
   },
+  srvx: {
+    min: "1.0.9",
+    reason:
+      "GHSA-w2h4-3wg9-55gj, GHSA-9wvx-gmp5-6r74 (request URL and host misinterpretation)",
+  },
   ws: {
     min: "8.23.0",
     reason:

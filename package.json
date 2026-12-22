@@ -80,7 +80,7 @@
     "undici": "^8.14.1",
     "dom-serializer": "3.1.2",
     "rolldown": "~1.5.0",
-    "srvx": ">=0.12.0 <0.13.0",
+    "srvx": "^1.0.11",
     "react": "$react",
     "react-dom": "$react-dom",
     "uuid": "^11.1.1",
