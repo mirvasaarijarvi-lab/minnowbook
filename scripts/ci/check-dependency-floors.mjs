@@ -32,9 +32,9 @@ const repoRoot = path.resolve(__dirname, "..", "..");
  */
 const FLOORS = {
   glob: {
-    min: "14.0.9",
+    min: "15.0.5",
     reason:
-      "GHSA-hp5p-9wvv-f553, GHSA-c2rc-mfgr-7g6v (absolute ignore bypasses)",
+      "GHSA-ph72-6qx5-m2gq (unescaped directory names in child-match ignore), GHSA-hp5p-9wvv-f553, GHSA-c2rc-mfgr-7g6v (absolute ignore bypasses)",
   },
   unzipper: {
     min: "0.12.4",
@@ -145,9 +145,9 @@ const FLOORS = {
     reason: "react-router open-redirect via // paths",
   },
   minimatch: {
-    min: "11.0.12",
+    min: "11.0.19",
     reason:
-      "GHSA-2mvf-44v5-7m6v, GHSA-49wm-jrhm-7jr8 (matcher cache integrity); GHSA-cf2h-pxjq-68xw (quadratic compilation), GHSA-c859-jr93-m5j4 (literal escaping), GHSA-hqmv-qgp3-jx75 (pattern cache exhaustion)",
+      "required by patched glob 15; GHSA-2mvf-44v5-7m6v, GHSA-49wm-jrhm-7jr8 (matcher cache integrity); GHSA-cf2h-pxjq-68xw (quadratic compilation), GHSA-c859-jr93-m5j4 (literal escaping), GHSA-hqmv-qgp3-jx75 (pattern cache exhaustion)",
   },
   "brace-expansion": { min: "5.0.5", reason: "brace-expansion ReDoS" },
   picomatch: { min: "4.0.4", reason: "picomatch ReDoS" },

@@ -1,5 +1,6 @@
 # December 21 PR #201
 
+- [x] Fix glob GHSA-ph72-6qx5-m2gq: both locks resolve glob 15.0.9 (minimum 15.0.5) with minimatch 11.0.19 and path-scurry 4.1.4, inventories refreshed, regression test added. minimatch 11.0.21 waits on the 24 hour new-release guard.
 - [x] Open draft PR #201 from main 16b44888 superseding #199 (codeql-action 4.39.7, with action-versions.json synced) and #200 (email-js 0.20.1, edge-function import moved to ^0.20.0). Twelve files differ from main; all saved Lovable work and today's four security fixes are on main already. Local lockfile, floor, action-version, build and 324 targeted tests pass.
 - [ ] Confirm #201's GitHub checks before any merge; #199 and #200 stay open until then. Waits on GitHub and the owner.
 - [ ] After #201 merges, republish the eight email-sending backend functions so they run on email-js 0.20.1. Waits on the merge.

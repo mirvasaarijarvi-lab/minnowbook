@@ -20,8 +20,8 @@ describe("filesystem matcher security and compatibility", () => {
       await readFile(path.resolve("package-lock.json"), "utf8"),
     );
     for (const [name, floor] of [
-      ["glob", [14, 0, 9]],
-      ["minimatch", [11, 0, 12]],
+      ["glob", [15, 0, 5]],
+      ["minimatch", [11, 0, 19]],
     ] as const) {
       const versions = Object.entries(lock.packages)
         .filter(
@@ -154,6 +154,27 @@ describe("filesystem matcher security and compatibility", () => {
       expect(
         restored.getWorksheet("Bookings")?.getRow(1).getCell(2).value,
       ).toBe(42);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("treats special characters in folder names literally when pruning children (GHSA-ph72-6qx5-m2gq)", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "glob-child-"));
+    try {
+      for (const name of ["a[b]", "ab", "plain", "x{y,z}", "xy"]) {
+        await mkdir(path.join(dir, name, "sub"), { recursive: true });
+        await writeFile(path.join(dir, name, "child.txt"), "c");
+        await writeFile(path.join(dir, name, "sub", "deep.txt"), "d");
+      }
+      const found = await glob("*/", {
+        cwd: dir,
+        includeChildMatches: false,
+        posix: true,
+      });
+      expect(found.sort()).toEqual(
+        ["a[b]", "ab", "plain", "x{y,z}", "xy"].sort(),
+      );
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
