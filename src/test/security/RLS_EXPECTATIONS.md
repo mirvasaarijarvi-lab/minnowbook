@@ -156,7 +156,7 @@ trigger on `booking_tokens`; nobody can change or delete them.
 
 | Op | anon | own tenant | foreign tenant | system admin |
 |---|---|---|---|---|
-| SELECT | ❌ | ✅ any member | ❌ | ✅ |
+| SELECT | ❌ | 🔒 owner/admin | ❌ | ✅ |
 | INSERT | ❌ | 🔒 owner/admin | ❌ | ✅ |
 | UPDATE | ❌ | 🔒 owner/admin | ❌ | ✅ |
 | DELETE | ❌ | 🔒 owner/admin | ❌ | ✅ |

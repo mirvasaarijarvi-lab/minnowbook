@@ -905,7 +905,8 @@ export default function ShiftListTab({ lang }: { lang: StaffLang }) {
                       )}
                       disabled={
                         payrollBusy ||
-                        (mode === "planned" ? !isAdmin : !shift || !!shift.code)
+                        !isAdmin ||
+                        (mode === "actual" && (!shift || !!shift.code))
                       }
                       onCommit={(value) =>
                         mode === "actual"
@@ -1079,7 +1080,10 @@ export default function ShiftListTab({ lang }: { lang: StaffLang }) {
                               <CellInput
                                 label={`${current?.name ?? L.vacant} ${d}`}
                                 disabled={
-                                  payrollBusy || !cells[i] || !!cells[i]?.code
+                                  !isAdmin ||
+                                  payrollBusy ||
+                                  !cells[i] ||
+                                  !!cells[i]?.code
                                 }
                                 value={formatShiftCell(
                                   cells[i]?.actual_start_time

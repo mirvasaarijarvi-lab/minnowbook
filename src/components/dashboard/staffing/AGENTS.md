@@ -1,0 +1,1 @@
+- Shift updates, actual worked hours included, are owner/admin-only in the database rule and in both hour editors, because actual hours are the payroll export basis.

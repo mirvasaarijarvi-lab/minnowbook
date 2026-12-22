@@ -97,7 +97,7 @@ const DiscountCodesPanel = () => {
       if (error) throw error;
       return data;
     },
-    enabled: !!tenantId,
+    enabled: !!tenantId && isOwner,
   });
 
   const saveMutation = useMutation({

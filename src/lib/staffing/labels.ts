@@ -81,7 +81,7 @@ const en = {
   upgradePayroll: "Payroll export and change history are included in Business.",
   upgradeNeeds: "Staffing needs are included in Professional and Business.",
   viewOnly:
-    "Only owners and admins can change the shift list. You can record realized hours.",
+    "Only owners and admins can change the shift list. This includes realized hours.",
   // register
   name: "Name",
   roles: "Roles",
@@ -242,7 +242,7 @@ const fi: Labels = {
   upgradeNeeds:
     "Henkilöstötarve sisältyy Professional- ja Business-paketteihin.",
   viewOnly:
-    "Vain omistajat ja ylläpitäjät voivat muuttaa vuorolistaa. Voit kirjata toteutuneet tunnit.",
+    "Vain omistajat ja ylläpitäjät voivat muuttaa vuorolistaa. Tämä koskee myös toteutuneita tunteja.",
   name: "Nimi",
   roles: "Tehtävät",
   employment: "Työsuhde",
@@ -400,7 +400,7 @@ const sv: Labels = {
   upgradePayroll: "Löneexport och ändringshistorik ingår i Business.",
   upgradeNeeds: "Personalbehov ingår i Professional och Business.",
   viewOnly:
-    "Endast ägare och administratörer kan ändra turlistan. Du kan registrera utförda timmar.",
+    "Endast ägare och administratörer kan ändra turlistan. Det gäller även utförda timmar.",
   name: "Namn",
   roles: "Uppgifter",
   employment: "Anställning",
