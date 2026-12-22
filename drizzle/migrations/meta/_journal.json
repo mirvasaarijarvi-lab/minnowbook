@@ -442,6 +442,13 @@
       "when": 1797934595458,
       "tag": "0062_staffing_discount_read_and_code_self_redeem",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1797935871023,
+      "tag": "0063_reservation_price_changes_managers_only",
+      "breakpoints": true
     }
   ]
 }

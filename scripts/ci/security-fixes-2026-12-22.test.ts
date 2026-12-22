@@ -71,3 +71,40 @@ describe("test run sheet email", () => {
     );
   });
 });
+
+describe("booking prices", () => {
+  const priceSql = read(
+    "drizzle/migrations/0063_reservation_price_changes_managers_only.sql",
+  );
+  const editor = read("src/components/dashboard/EditReservationDialog.tsx");
+
+  it("only owners and admins may change a booking's price or discount", () => {
+    for (const column of [
+      "price_eur",
+      "original_price_eur",
+      "discount_type",
+      "discount_value",
+      "discount_reason",
+      "discount_code_id",
+      "stall_fee",
+    ]) {
+      expect(priceSql).toContain(
+        `NEW.${column} IS NOT DISTINCT FROM OLD.${column}`,
+      );
+    }
+    expect(priceSql).toContain(
+      "IF public.is_tenant_manager(auth.uid(), OLD.tenant_id) THEN RETURN NEW;",
+    );
+    expect(priceSql).toMatch(/RAISE EXCEPTION[^;]+ERRCODE = '42501'/);
+    expect(priceSql).toMatch(
+      /BEFORE UPDATE ON public\.reservations\s+FOR EACH ROW EXECUTE FUNCTION public\.guard_reservation_price_change\(\)/,
+    );
+  });
+
+  it("the booking editor switches price fields off for other team members", () => {
+    expect(editor.match(/disabled=\{!isAdmin\}/g)).toHaveLength(4);
+    expect(editor).toMatch(
+      /if \(!isAdmin\) \{\s+for \(const key of \[\s+"price_eur"/,
+    );
+  });
+});

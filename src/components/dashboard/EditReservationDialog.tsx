@@ -106,7 +106,7 @@ const EditReservationDialog = ({
   const dateFnsLocale = useDateLocale();
   const { typeLabel } = useResourceTypeLabel();
   const queryClient = useQueryClient();
-  const { tenant, tenantId } = useTenant();
+  const { tenant, tenantId, isAdmin } = useTenant();
   const { isGated } = useTierGate();
   const canCrossReserve = true; // Cross-reservations available on all tiers
 
@@ -323,6 +323,20 @@ const EditReservationDialog = ({
         updated_at: new Date().toISOString(),
         ...(willConfirm ? { status: "confirmed" } : {}),
       };
+
+      // Only owners and admins may change what a booking costs. The
+      // database refuses the change too; leaving the fields out keeps a
+      // team member's other edits saving normally.
+      if (!isAdmin) {
+        for (const key of [
+          "price_eur",
+          "discount_type",
+          "discount_value",
+          "discount_reason",
+        ]) {
+          delete updatePayload[key];
+        }
+      }
 
       // Defensive guard: a future refactor that adds one of these keys to
       // the form would silently break cross-booking linkage. Fail loud
@@ -991,6 +1005,7 @@ const EditReservationDialog = ({
                 <div className="space-y-1.5">
                   <Label className="text-xs">{t("discount.type")}</Label>
                   <Select
+                    disabled={!isAdmin}
                     value={form.discount_type}
                     onValueChange={(v) =>
                       setForm((prev) => ({
@@ -1023,6 +1038,7 @@ const EditReservationDialog = ({
                     step="0.01"
                     min={0}
                     value={form.discount_value}
+                    disabled={!isAdmin}
                     onChange={(e) =>
                       updateField("discount_value", e.target.value)
                     }
@@ -1032,6 +1048,7 @@ const EditReservationDialog = ({
                   <Label className="text-xs">{t("discount.reason")}</Label>
                   <Input
                     value={form.discount_reason}
+                    disabled={!isAdmin}
                     onChange={(e) =>
                       updateField("discount_reason", e.target.value)
                     }
@@ -1055,9 +1072,15 @@ const EditReservationDialog = ({
                   step={0.01}
                   value={form.price_eur}
                   onChange={(e) => updateField("price_eur", e.target.value)}
+                  disabled={!isAdmin}
                   className="pl-7"
                 />
               </div>
+              {!isAdmin && (
+                <p className="text-xs text-muted-foreground">
+                  {t("dashboard.priceManagersOnly")}
+                </p>
+              )}
             </div>
 
             {/* Notes */}

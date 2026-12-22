@@ -654,6 +654,7 @@ type TranslationKeys = {
   "dashboard.reservationUpdateError": string;
   "dashboard.checkOutDate": string;
   "dashboard.priceEur": string;
+  "dashboard.priceManagersOnly": string;
   "dashboard.internalNotes": string;
   "dashboard.staffNotes": string;
   "dashboard.gallery": string;
@@ -3158,6 +3159,8 @@ const en: TranslationKeys = {
   "dashboard.reservationUpdateError": "Failed to update reservation",
   "dashboard.checkOutDate": "Check-out date",
   "dashboard.priceEur": "Price (EUR)",
+  "dashboard.priceManagersOnly":
+    "Only owners and admins can change the price or discount.",
   "dashboard.internalNotes": "Internal notes",
   "dashboard.staffNotes": "Staff notes",
   "dashboard.gallery": "Image Gallery",
@@ -6170,6 +6173,8 @@ const fi: TranslationKeys = {
   "dashboard.reservationUpdateError": "Varauksen päivitys epäonnistui",
   "dashboard.checkOutDate": "Lähtöpäivä",
   "dashboard.priceEur": "Hinta (EUR)",
+  "dashboard.priceManagersOnly":
+    "Vain omistajat ja ylläpitäjät voivat muuttaa hintaa tai alennusta.",
   "dashboard.internalNotes": "Sisäiset muistiinpanot",
   "dashboard.staffNotes": "Henkilökunnan muistiinpanot",
   "dashboard.gallery": "Kuvagalleria",
@@ -9195,6 +9200,8 @@ const sv: TranslationKeys = {
   "dashboard.reservationUpdateError": "Kunde inte uppdatera bokningen",
   "dashboard.checkOutDate": "Utcheckningsdatum",
   "dashboard.priceEur": "Pris (EUR)",
+  "dashboard.priceManagersOnly":
+    "Endast ägare och administratörer kan ändra pris eller rabatt.",
   "dashboard.internalNotes": "Interna anteckningar",
   "dashboard.staffNotes": "Personalanteckningar",
   "dashboard.gallery": "Bildgalleri",
