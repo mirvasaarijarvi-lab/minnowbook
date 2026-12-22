@@ -42,9 +42,9 @@ const FLOORS = {
       "GHSA-2756-j7rr-9464 (sibling-prefix Zip Slip arbitrary file write)",
   },
   seroval: {
-    min: "1.8.8",
+    min: "1.8.9",
     reason:
-      "GHSA-mc89-mjgg-27f6, GHSA-pvcv-37fw-hmv7, GHSA-q868-9w96-9j6p; prior seroval injection and denial-of-service advisories",
+      "GHSA-hvvj-998m-q27w (thenable function reference on deserialization), GHSA-mc89-mjgg-27f6, GHSA-pvcv-37fw-hmv7, GHSA-q868-9w96-9j6p; prior seroval injection and denial-of-service advisories",
   },
   "seroval-plugins": {
     min: "1.7.8",

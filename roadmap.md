@@ -10,6 +10,7 @@
 - [ ] Confirm #197's GitHub checks before any merge. Waits on GitHub and the owner.
 - [ ] reservation-authorization-audit (live database test, skipped in CI) fails on saved main: it flags the restrictive second-factor policy on reservations as unscoped. Waits on the owner's decision to adjust the audit.
 - [x] Aikido srvx GHSA-w2h4-3wg9-55gj and GHSA-9wvx-gmp5-6r74: override moved to ^1.0.11 in both locks, floor 1.0.9 added, inventories refreshed. GitHub checks not yet seen.
+- [x] Aikido seroval GHSA-hvvj-998m-q27w: pinned 1.8.9 in both locks, floor and lock test raised, inventories refreshed. GitHub checks not yet seen.
 - [ ] Aikido xmlbuilder2 GHSA-7qmv-6496-jrh4 and GHSA-7pwv-gqm6-8hc6 need 5.1.4, but the latest TanStack build plugin still declares ^4.0.3; only its unused build-time sitemap writer loads it. Waiting on the owner: force 5.1.4 or wait for TanStack.
 - [ ] fs-extra 11.3.6 still blocked by unzipper 0.12.5's exact 11.3.1 pin.
 

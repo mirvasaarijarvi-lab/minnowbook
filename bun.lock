@@ -137,7 +137,7 @@
     "react-dom": "^19.3.1",
     "rolldown": "~1.5.0",
     "rollup": ">=4.30.0",
-    "seroval": "1.8.8",
+    "seroval": "1.8.9",
     "seroval-plugins": "1.7.8",
     "shell-quote": "^1.11.0",
     "source-map-js": "^1.2.2",
@@ -1392,7 +1392,7 @@
 
     "semver": ["semver@6.3.2", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ=="],
 
-    "seroval": ["seroval@1.8.8", "", {}, "sha512-CHmTg4nafUF+lYWz1NC7/Sc4rhYhz7T76RvXmWn94yflRp4ViFNPAGv35VTaPr6iPMiI7utADDeKYf6T5zMKHA=="],
+    "seroval": ["seroval@1.8.9", "", {}, "sha512-W5U6u5IVd1a0unrxlSCGvo+4Tnj0bSocw/aPz3LwkQ0ReiHFyvAR6QjJI3J4eEJT/ih2U59+MFlF5wFNgvfOzA=="],
 
     "seroval-plugins": ["seroval-plugins@1.7.8", "", { "peerDependencies": { "seroval": "^1.0" } }, "sha512-SCfCNzJ8CEz3spf1jNd6XE7mrtrKMchVRMGLFNUEXjY0wIUhKl1bXhkNG3/i0X8uLCWLOhUdMjcM286JZqnCbg=="],
 

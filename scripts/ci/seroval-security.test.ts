@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { bunInstalledVersions } from "./bun-installed-versions.mjs";
 
 describe("seroval injection regressions", () => {
-  it("resolves only seroval 1.8.8 across both lockfiles", () => {
+  it("resolves only seroval 1.8.9 across both lockfiles", () => {
     const npm = JSON.parse(readFileSync("package-lock.json", "utf8"));
     const versions = Object.entries<any>(npm.packages)
       .filter(([key]) => key.endsWith("node_modules/seroval"))
@@ -19,7 +19,7 @@ describe("seroval injection regressions", () => {
       ).map((entry) => entry.version),
     );
     expect(versions.length).toBeGreaterThanOrEqual(2);
-    expect(new Set(versions)).toEqual(new Set(["1.8.8"]));
+    expect(new Set(versions)).toEqual(new Set(["1.8.9"]));
   });
 
   it("serializes only a Buffer's own bytes, never unrelated backing memory", () => {
