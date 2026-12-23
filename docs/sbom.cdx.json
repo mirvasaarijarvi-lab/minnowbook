@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:ea2b2997-7865-59fc-b4a4-48e20e1bae48",
+  "serialNumber": "urn:uuid:0e75892f-d0a6-5974-8672-56f42a89e1a4",
   "version": 1,
   "metadata": {
     "tools": [
@@ -20,7 +20,7 @@
       "properties": [
         {
           "name": "dependencies:sha256",
-          "value": "7c8d28aa67e2bc206f026d8adc282c2d7b3ec40b7dc2f5ea24ffc0b308cdd4eb"
+          "value": "9186d31aefdb442fba41e3d3fe49c2fa51abe5ea84fb1fec080a8ed1960e9fd1"
         }
       ]
     }
@@ -315,19 +315,91 @@
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@react-email%2Fcomponents@1.0.12",
+      "bom-ref": "pkg:npm/@react-email%2Fbody@0.3.0",
       "type": "library",
-      "name": "@react-email/components",
-      "version": "1.0.12",
-      "purl": "pkg:npm/@react-email%2Fcomponents@1.0.12",
+      "name": "@react-email/body",
+      "version": "0.3.0",
+      "purl": "pkg:npm/@react-email%2Fbody@0.3.0",
       "scope": "required"
     },
     {
-      "bom-ref": "pkg:npm/@react-email%2Frender@2.3.2",
+      "bom-ref": "pkg:npm/@react-email%2Fbutton@0.2.1",
       "type": "library",
-      "name": "@react-email/render",
-      "version": "2.3.2",
-      "purl": "pkg:npm/@react-email%2Frender@2.3.2",
+      "name": "@react-email/button",
+      "version": "0.2.1",
+      "purl": "pkg:npm/@react-email%2Fbutton@0.2.1",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pkg:npm/@react-email%2Fcontainer@0.0.16",
+      "type": "library",
+      "name": "@react-email/container",
+      "version": "0.0.16",
+      "purl": "pkg:npm/@react-email%2Fcontainer@0.0.16",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pkg:npm/@react-email%2Fhead@0.0.13",
+      "type": "library",
+      "name": "@react-email/head",
+      "version": "0.0.13",
+      "purl": "pkg:npm/@react-email%2Fhead@0.0.13",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pkg:npm/@react-email%2Fheading@0.0.16",
+      "type": "library",
+      "name": "@react-email/heading",
+      "version": "0.0.16",
+      "purl": "pkg:npm/@react-email%2Fheading@0.0.16",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pkg:npm/@react-email%2Fhtml@0.0.12",
+      "type": "library",
+      "name": "@react-email/html",
+      "version": "0.0.12",
+      "purl": "pkg:npm/@react-email%2Fhtml@0.0.12",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pkg:npm/@react-email%2Fimg@0.0.12",
+      "type": "library",
+      "name": "@react-email/img",
+      "version": "0.0.12",
+      "purl": "pkg:npm/@react-email%2Fimg@0.0.12",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pkg:npm/@react-email%2Flink@0.0.13",
+      "type": "library",
+      "name": "@react-email/link",
+      "version": "0.0.13",
+      "purl": "pkg:npm/@react-email%2Flink@0.0.13",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pkg:npm/@react-email%2Fpreview@0.0.14",
+      "type": "library",
+      "name": "@react-email/preview",
+      "version": "0.0.14",
+      "purl": "pkg:npm/@react-email%2Fpreview@0.0.14",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pkg:npm/@react-email%2Fsection@0.0.17",
+      "type": "library",
+      "name": "@react-email/section",
+      "version": "0.0.17",
+      "purl": "pkg:npm/@react-email%2Fsection@0.0.17",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pkg:npm/@react-email%2Ftext@0.1.6",
+      "type": "library",
+      "name": "@react-email/text",
+      "version": "0.1.6",
+      "purl": "pkg:npm/@react-email%2Ftext@0.1.6",
       "scope": "required"
     },
     {
@@ -641,6 +713,14 @@
       "version": "3.0.260603-beta",
       "purl": "pkg:npm/nitro@3.0.260603-beta",
       "scope": "optional"
+    },
+    {
+      "bom-ref": "pkg:npm/parse5@8.1.1",
+      "type": "library",
+      "name": "parse5",
+      "version": "8.1.1",
+      "purl": "pkg:npm/parse5@8.1.1",
+      "scope": "required"
     },
     {
       "bom-ref": "pkg:npm/pdf-lib@1.17.1",

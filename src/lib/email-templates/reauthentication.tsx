@@ -10,7 +10,7 @@ import {
   Preview,
   Section,
   Text,
-} from "@react-email/components";
+} from "./elements";
 
 interface ReauthenticationEmailProps {
   token: string;

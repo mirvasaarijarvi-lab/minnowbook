@@ -1,3 +1,7 @@
+# December 23 email rendering
+
+- [x] Replace the email renderer and umbrella package with supported React rendering and standalone layout elements; domutils removed from both locks, inventories refreshed. Rendering and delivery tests, all six authenticated Chromium previews, unauthorized-preview refusal, lockfile/floor/format checks and the unchanged production audit gate pass. No real email sent, publishing or merging performed; fresh GitHub checks remain unverified.
+
 # December 21 PR #201
 
 - [x] Fix glob GHSA-ph72-6qx5-m2gq: both locks resolve glob 15.0.9 (minimum 15.0.5) with minimatch 11.0.19 and path-scurry 4.1.4, inventories refreshed, regression test added. minimatch 11.0.21 waits on the 24 hour new-release guard.

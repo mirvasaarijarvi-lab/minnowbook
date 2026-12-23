@@ -11,7 +11,7 @@ import {
   Preview,
   Section,
   Text,
-} from "@react-email/components";
+} from "./elements";
 
 interface SignupEmailProps {
   siteName: string;
