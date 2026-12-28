@@ -149,6 +149,10 @@ const FLOORS = {
     reason:
       "GHSA-69rp-mmxg-f33g (matcher transition cache growth); required by patched glob 15; GHSA-2mvf-44v5-7m6v, GHSA-49wm-jrhm-7jr8 (matcher cache integrity); GHSA-cf2h-pxjq-68xw (quadratic compilation), GHSA-c859-jr93-m5j4 (literal escaping), GHSA-hqmv-qgp3-jx75 (pattern cache exhaustion)",
   },
+  "@isaacs/nonrecursive-glob-match": {
+    min: "1.1.11",
+    reason: "GHSA-69rp-mmxg-f33g (matcher transition cache growth)",
+  },
   "brace-expansion": { min: "5.0.5", reason: "brace-expansion ReDoS" },
   picomatch: { min: "4.0.4", reason: "picomatch ReDoS" },
   browserslist: {
