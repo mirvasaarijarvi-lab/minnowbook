@@ -21,7 +21,7 @@ describe("filesystem matcher security and compatibility", () => {
     );
     for (const [name, floor] of [
       ["glob", [15, 0, 5]],
-      ["minimatch", [11, 0, 19]],
+      ["minimatch", [11, 0, 23]],
     ] as const) {
       const versions = Object.entries(lock.packages)
         .filter(
