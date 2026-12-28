@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { bunInstalledVersions } from "./bun-installed-versions.mjs";
 
 describe("seroval injection regressions", () => {
-  it("resolves only seroval 1.8.9 across both lockfiles", () => {
+  it("resolves only seroval 1.9.10 across both lockfiles", () => {
     const npm = JSON.parse(readFileSync("package-lock.json", "utf8"));
     const versions = Object.entries<any>(npm.packages)
       .filter(([key]) => key.endsWith("node_modules/seroval"))
@@ -19,19 +19,35 @@ describe("seroval injection regressions", () => {
       ).map((entry) => entry.version),
     );
     expect(versions.length).toBeGreaterThanOrEqual(2);
-    expect(new Set(versions)).toEqual(new Set(["1.8.9"]));
+    expect(new Set(versions)).toEqual(new Set(["1.9.10"]));
   });
 
   it("serializes only a Buffer's own bytes, never unrelated backing memory", () => {
-    const backing = Buffer.allocUnsafe(4096).fill(83);
-    const value = backing.subarray(128, 132);
-    value.set([1, 2, 3, 4]);
-    const restored = fromJSON(toJSON(value)) as Uint8Array;
-    expect(Array.from(restored)).toEqual([1, 2, 3, 4]);
-    expect(restored.buffer.byteLength).toBe(4);
-    const scriptRestored = runInNewContext(serialize(value), { atob });
-    expect(Array.from(scriptRestored)).toEqual([1, 2, 3, 4]);
-    expect(scriptRestored.buffer.byteLength).toBe(4);
+    // Runs in plain Node, as the server does: the browser-like test realm has
+    // its own Uint8Array, and seroval 1.9 rejects a Buffer from another realm.
+    const script = `
+      const { fromJSON, serialize, toJSON } = require("seroval");
+      const { runInNewContext } = require("node:vm");
+      const value = Buffer.allocUnsafe(4096).fill(83).subarray(128, 132);
+      value.set([1, 2, 3, 4]);
+      const restored = fromJSON(toJSON(value));
+      const scriptRestored = runInNewContext(serialize(value), { atob });
+      console.log(JSON.stringify({
+        bytes: Array.from(restored),
+        backing: restored.buffer.byteLength,
+        scriptBytes: Array.from(scriptRestored),
+        scriptBacking: scriptRestored.buffer.byteLength,
+      }));
+    `;
+    const result = JSON.parse(
+      execFileSync(process.execPath, ["-e", script], { encoding: "utf8" }),
+    );
+    expect(result).toEqual({
+      bytes: [1, 2, 3, 4],
+      backing: 4,
+      scriptBytes: [1, 2, 3, 4],
+      scriptBacking: 4,
+    });
   });
 
   it("rejects a boxed object rather than accepting a non-primitive wrapper", () => {
