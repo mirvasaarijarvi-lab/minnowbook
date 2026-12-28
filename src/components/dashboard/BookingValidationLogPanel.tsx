@@ -49,8 +49,6 @@ interface LogRow {
   reservation_type: string | null;
   reservation_date: string | null;
   start_time: string | null;
-  guest_name: string | null;
-  guest_email: string | null;
   guests_requested: number | null;
   current_load: number | null;
   capacity_total: number | null;
@@ -113,12 +111,7 @@ const BookingValidationLogPanel = () => {
   const filtered = useMemo(() => {
     if (!search.trim()) return data;
     const s = search.toLowerCase();
-    return data.filter(
-      (r) =>
-        r.guest_name?.toLowerCase().includes(s) ||
-        r.guest_email?.toLowerCase().includes(s) ||
-        r.reservation_type?.toLowerCase().includes(s),
-    );
+    return data.filter((r) => r.reservation_type?.toLowerCase().includes(s));
   }, [data, search]);
 
   const counts = useMemo(() => {
@@ -229,7 +222,6 @@ const BookingValidationLogPanel = () => {
                     <TableHead className="w-32">
                       {t("bookingLog.when" as any)}
                     </TableHead>
-                    <TableHead>{t("bookingLog.guest" as any)}</TableHead>
                     <TableHead>{t("bookingLog.type" as any)}</TableHead>
                     <TableHead>{t("bookingLog.date" as any)}</TableHead>
                     <TableHead className="text-right">
@@ -258,14 +250,6 @@ const BookingValidationLogPanel = () => {
                                 new Date(row.created_at),
                                 "MMM d, HH:mm:ss",
                               )}
-                            </TableCell>
-                            <TableCell>
-                              <p className="text-sm font-medium">
-                                {row.guest_name || "—"}
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                {row.guest_email || "—"}
-                              </p>
                             </TableCell>
                             <TableCell>
                               <Badge
@@ -322,7 +306,7 @@ const BookingValidationLogPanel = () => {
                           </TableRow>
                           <CollapsibleContent asChild>
                             <TableRow className="bg-muted/30">
-                              <TableCell colSpan={7} className="text-xs">
+                              <TableCell colSpan={6} className="text-xs">
                                 <div className="py-2 space-y-1">
                                   <p className="font-medium text-foreground">
                                     {t("bookingLog.reasonsTitle" as any)}

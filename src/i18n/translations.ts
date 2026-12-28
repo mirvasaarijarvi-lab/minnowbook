@@ -4976,7 +4976,7 @@ const en: TranslationKeys = {
   "bookingLog.tooltip":
     "Every booking attempt is recorded here with capacity context, so you can see exactly why a request was accepted, warned about, or rejected.",
   "bookingLog.recentTitle": "Recent attempts (last 200)",
-  "bookingLog.searchPlaceholder": "Search by name, email, or type",
+  "bookingLog.searchPlaceholder": "Search by type",
   "bookingLog.allOutcomes": "All outcomes",
   "bookingLog.empty": "No booking attempts logged yet.",
   "bookingLog.when": "When",
@@ -7996,7 +7996,7 @@ const fi: TranslationKeys = {
   "bookingLog.tooltip":
     "Jokainen varausyritys tallennetaan tähän kapasiteettitietoineen, joten näet tarkasti miksi pyyntö hyväksyttiin, sai varoituksen tai hylättiin.",
   "bookingLog.recentTitle": "Viimeisimmät yritykset (200)",
-  "bookingLog.searchPlaceholder": "Hae nimellä, sähköpostilla tai tyypillä",
+  "bookingLog.searchPlaceholder": "Hae tyypillä",
   "bookingLog.allOutcomes": "Kaikki tulokset",
   "bookingLog.empty": "Ei vielä lokimerkintöjä.",
   "bookingLog.when": "Aika",
@@ -11035,7 +11035,7 @@ const sv: TranslationKeys = {
   "bookingLog.tooltip":
     "Varje bokningsförsök loggas här med kapacitetskontext, så du ser exakt varför en begäran accepterades, varnades för eller avvisades.",
   "bookingLog.recentTitle": "Senaste försöken (200)",
-  "bookingLog.searchPlaceholder": "Sök efter namn, e-post eller typ",
+  "bookingLog.searchPlaceholder": "Sök efter typ",
   "bookingLog.allOutcomes": "Alla utfall",
   "bookingLog.empty": "Inga bokningsförsök loggade ännu.",
   "bookingLog.when": "När",

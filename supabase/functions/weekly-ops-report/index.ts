@@ -242,7 +242,6 @@ export async function handleWeeklyOpsReportRequest(
   const wantsTestSend = (body as Record<string, unknown>).test === true;
 
   let staffTenantId: string | null = null;
-  let callerEmail: string | null = null;
   if (!isCron) {
     if (!wantsTestSend) return json({ error: "Unauthorized" }, 401);
 
@@ -266,14 +265,6 @@ export async function handleWeeklyOpsReportRequest(
       return json({ error: "Insufficient permissions" }, 403);
     }
     staffTenantId = membership.tenant_id as string;
-    // Test sends go only to the requester's own sign-in address, never to the
-    // stored recipient list, so a test cannot mail reports to outsiders.
-    const { data: callerUser } = await auth.adminClient.auth.admin.getUserById(
-      auth.userId,
-    );
-    callerEmail = callerUser?.user?.email?.trim().toLowerCase() || null;
-    if (!callerEmail)
-      return json({ error: "No valid recipients configured." }, 400);
   }
 
   try {
@@ -327,17 +318,17 @@ export async function handleWeeklyOpsReportRequest(
       }
       dueTenants++;
 
-      const recipients = callerEmail
-        ? [callerEmail]
-        : await approvedRecipients(
-            admin,
-            setting.tenant_id,
-            normalizeRecipients(
-              setting.weekly_report_recipients,
-              setting.business_email,
-            ),
-            setting.business_email,
-          );
+      // Test sends use the same checked list as the scheduled send, never an
+      // address read from the caller's account.
+      const recipients = await approvedRecipients(
+        admin,
+        setting.tenant_id,
+        normalizeRecipients(
+          setting.weekly_report_recipients,
+          setting.business_email,
+        ),
+        setting.business_email,
+      );
       if (recipients.length === 0) {
         skipped++;
         continue;
@@ -446,7 +437,9 @@ async function approvedRecipients(
     .limit(200);
   for (const m of (members ?? []) as { user_id: string }[]) {
     const { data } = await admin.auth.admin.getUserById(m.user_id);
-    const e = data?.user?.email?.trim().toLowerCase();
+    // An address the member has not confirmed proves nothing about who reads it.
+    if (!data?.user?.email_confirmed_at) continue;
+    const e = data.user.email?.trim().toLowerCase();
     if (e) allowed.add(e);
   }
   return candidates.filter((c) => allowed.has(c.trim().toLowerCase()));

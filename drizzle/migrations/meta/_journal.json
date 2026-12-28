@@ -449,6 +449,20 @@
       "when": 1797935871023,
       "tag": "0063_reservation_price_changes_managers_only",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1798442306355,
+      "tag": "0064_server_owned_records_and_timestamps",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1798442381964,
+      "tag": "0065_booking_log_without_guest_contacts",
+      "breakpoints": true
     }
   ]
 }

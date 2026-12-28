@@ -8,3 +8,4 @@
 - Edge functions that email a guest about a booking apply the same `reservations.edit` check, because sending is a booking action and approved membership alone ignores per-role permissions.
 - A full special occasion is refused with no seats-left number in the reply or message; the count goes to the staff log only, because an oversized request would otherwise measure a business's bookings.
 - Test sends of staff emails use the same checked recipient list as the scheduled send, never an address read from the caller's account, because a sign-in address can be changed to one the caller does not own.
+- Notifications, reschedule reviews and export history are written only by service-role code or triggers; members have no INSERT there and may only flip `notifications.is_read`, because those rows are read back as facts (event times, reviewer, export cooldown).

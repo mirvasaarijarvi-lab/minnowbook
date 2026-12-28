@@ -92,8 +92,6 @@ export function buildValidationReasons(input: {
     reservationType,
     reservationDate,
     startTime,
-    guestName,
-    guestEmail,
     requestedGuests,
     currentLoad,
     capacity,
@@ -107,7 +105,6 @@ export function buildValidationReasons(input: {
     `type=${reservationType}`,
     `date=${reservationDate}`,
     `time=${startTime ?? "n/a"}`,
-    `guest="${guestName}" <${guestEmail}>`,
   ].join(", ");
 
   const reasons: string[] = [];
@@ -177,8 +174,10 @@ export async function logBookingValidation(row: {
       reservation_type: row.reservationType,
       reservation_date: row.reservationDate,
       start_time: row.startTime,
-      guest_name: row.guestName,
-      guest_email: row.guestEmail,
+      // Guest contact details never go into the diagnostic log: the booking
+      // itself is the only place they are kept.
+      guest_name: null,
+      guest_email: null,
       guests_requested: row.guestsRequested,
       current_load: row.currentLoad,
       capacity_total: row.capacityTotal,
